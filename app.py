@@ -11,38 +11,56 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- MODERN FINTECH CSS (DEEP NAVY, FLAT SURFACES, UNDERLINE TABS) ---
+# --- GLASSMORPHISM + AMBIENT GLOW CSS ---
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
+/* Rich Ambient Glow Background for Glassmorphism */
 .stApp {
-    background-color: #080D18;
+    background:
+        radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.22), transparent 34%),
+        radial-gradient(circle at 86% 18%, rgba(139, 92, 246, 0.24), transparent 36%),
+        radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 75%, rgba(236, 72, 153, 0.12), transparent 35%),
+        #060A14;
+    background-attachment: fixed;
     color: #F8FAFC;
     font-family: 'Inter', sans-serif;
 }
 
 #MainMenu, footer, header {visibility: hidden;}
 
-/* Flat Header */
+/* Glass Header */
 .hero-header {
-    padding: 8px 0 18px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    margin-bottom: 20px;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 20px;
+    padding: 20px 26px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 .hero-badge {
     display: inline-block;
     font-size: 0.7rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-weight: 700;
+    letter-spacing: 0.09em;
     color: #10B981;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 3px 10px;
+    border-radius: 999px;
     text-transform: uppercase;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 .hero-title {
-    font-size: 1.75rem;
-    font-weight: 700;
-    color: #F8FAFC;
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #F8FAFC 0%, #34D399 55%, #A78BFA 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
     margin: 0;
     letter-spacing: -0.02em;
 }
@@ -52,64 +70,70 @@ st.markdown("""
     margin-top: 4px;
 }
 
-/* Connected 4-Metric KPI Strip */
+/* Connected Glass 4-Metric KPI Strip */
 .kpi-strip {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    background: #0D1424;
-    border: 1px solid rgba(255, 255, 255, 0.06);
-    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.44);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 18px;
     overflow: hidden;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .kpi-cell {
-    padding: 20px 24px;
-    border-right: 1px solid rgba(255, 255, 255, 0.06);
+    padding: 18px 22px;
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
 }
 .kpi-cell:last-child {
     border-right: none;
 }
 .kpi-label {
-    font-size: 0.74rem;
-    font-weight: 500;
+    font-size: 0.72rem;
+    font-weight: 600;
     color: #94A3B8;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     margin-bottom: 6px;
 }
 .kpi-value {
     font-size: 1.85rem;
-    font-weight: 700;
+    font-weight: 800;
     color: #F8FAFC;
     line-height: 1.15;
 }
 .kpi-delta {
-    font-size: 0.78rem;
-    margin-top: 6px;
-    color: #64748B;
+    font-size: 0.76rem;
+    margin-top: 5px;
+    color: #94A3B8;
 }
 
-/* Dynamic Financial Insight Summary */
+/* Glass Insight Strip */
 .insight-strip {
-    background: rgba(16, 185, 129, 0.05);
+    background: rgba(16, 185, 129, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(16, 185, 129, 0.22);
     border-left: 3px solid #10B981;
-    border-radius: 0 10px 10px 0;
-    padding: 12px 18px;
-    margin-bottom: 22px;
+    border-radius: 12px;
+    padding: 11px 18px;
+    margin-bottom: 20px;
     display: flex;
     flex-wrap: wrap;
     gap: 18px;
-    font-size: 0.84rem;
-    color: #CBD5E1;
+    font-size: 0.83rem;
+    color: #E2E8F0;
 }
 .insight-item b {
-    color: #F8FAFC;
+    color: #FFFFFF;
 }
 
 /* Clean Underline Navigation Tabs */
 .stTabs [data-baseweb="tab-list"] {
     background: transparent;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     gap: 28px;
     padding: 0;
     margin-bottom: 20px;
@@ -122,34 +146,38 @@ st.markdown("""
     color: #94A3B8 !important;
     padding: 10px 4px 12px 4px !important;
     font-weight: 500;
-    font-size: 0.92rem;
+    font-size: 0.94rem;
 }
 .stTabs [aria-selected="true"] {
     background: transparent !important;
     color: #F8FAFC !important;
-    font-weight: 600 !important;
+    font-weight: 700 !important;
     border-bottom: 2px solid #10B981 !important;
 }
 
-/* Flat Section Headings (No Box) */
+/* Section Headings */
 .section-title {
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: 1.02rem;
+    font-weight: 700;
     color: #F8FAFC;
     margin: 0 0 2px 0;
 }
 .section-sub {
     font-size: 0.8rem;
-    color: #64748B;
+    color: #94A3B8;
     margin-bottom: 12px;
 }
 
-/* Subtle Surface Panels (No Heavy Borders/Shadows) */
-.flat-surface {
-    background: #0D1424;
-    border-radius: 14px;
+/* Frosted Glass Surface */
+.glass-surface {
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
     padding: 18px 20px;
     margin-bottom: 16px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 /* Friction List */
@@ -158,55 +186,63 @@ st.markdown("""
     align-items: center;
     justify-content: space-between;
     padding: 12px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 .friction-item:last-child {
     border-bottom: none;
 }
 .badge-critical {
-    background: rgba(244, 63, 94, 0.12);
+    background: rgba(244, 63, 94, 0.16);
     color: #FB7185;
+    border: 1px solid rgba(244, 63, 94, 0.3);
     font-size: 0.72rem;
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 99px;
 }
 .badge-warn {
-    background: rgba(245, 158, 11, 0.12);
+    background: rgba(245, 158, 11, 0.16);
     color: #FBBF24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
     font-size: 0.72rem;
     font-weight: 600;
     padding: 3px 10px;
     border-radius: 99px;
 }
 
-/* Feedback Rows */
+/* Glass Feedback Rows */
 .fb-col-headers {
     display: grid;
     grid-template-columns: 1fr 100px 70px;
     gap: 12px;
-    padding: 8px 12px;
+    padding: 8px 14px;
     font-size: 0.74rem;
     font-weight: 600;
-    color: #64748B;
+    color: #94A3B8;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 10px;
 }
 .fb-row {
     display: grid;
     grid-template-columns: 1fr 100px 70px;
     gap: 12px;
     align-items: center;
-    background: #0D1424;
-    border-radius: 12px;
+    background: rgba(15, 23, 42, 0.44);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
     padding: 14px 16px;
-    margin-bottom: 8px;
-    transition: background 0.15s ease;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    transition: all 0.2s ease;
 }
 .fb-row:hover {
-    background: #121B30;
+    background: rgba(30, 41, 59, 0.55);
+    border-color: rgba(56, 189, 248, 0.35);
+    transform: translateY(-1px);
 }
 .fb-user-block {
     display: flex;
@@ -214,9 +250,9 @@ st.markdown("""
     gap: 12px;
 }
 .fb-avatar {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     border-radius: 50%;
     background: linear-gradient(135deg, #10B981, #8B5CF6);
     display: flex;
@@ -225,10 +261,11 @@ st.markdown("""
     font-weight: 700;
     font-size: 0.78rem;
     color: #FFFFFF;
+    box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
 }
 .fb-name {
-    font-size: 0.86rem;
-    font-weight: 600;
+    font-size: 0.88rem;
+    font-weight: 700;
     color: #F8FAFC;
     margin-bottom: 2px;
 }
@@ -245,25 +282,26 @@ st.markdown("""
 }
 .fb-tag {
     font-size: 0.68rem;
-    font-weight: 500;
-    color: #94A3B8;
-    background: rgba(255, 255, 255, 0.05);
+    font-weight: 600;
+    color: #93C5FD;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.25);
     padding: 2px 7px;
-    border-radius: 5px;
+    border-radius: 6px;
 }
 .sentiment-pill {
-    height: 6px;
-    width: 58px;
+    height: 7px;
+    width: 62px;
     border-radius: 99px;
     margin: 0 auto;
 }
-.pill-green { background: #10B981; }
-.pill-yellow { background: #F59E0B; }
-.pill-red { background: #F43F5E; }
+.pill-green { background: #10B981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.8); }
+.pill-yellow { background: #F59E0B; box-shadow: 0 0 12px rgba(245, 158, 11, 0.8); }
+.pill-red { background: #F43F5E; box-shadow: 0 0 12px rgba(244, 63, 94, 0.8); }
 .fb-score {
     text-align: right;
-    font-size: 0.84rem;
-    font-weight: 600;
+    font-size: 0.85rem;
+    font-weight: 700;
     color: #F8FAFC;
 }
 
@@ -273,12 +311,12 @@ st.markdown("""
     display: flex;
     justify-content: space-between;
     font-size: 0.78rem;
-    color: #CBD5E1;
+    color: #E2E8F0;
     margin-bottom: 5px;
 }
 .issue-bar-bg {
     height: 6px;
-    background: rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.08);
     border-radius: 99px;
     overflow: hidden;
 }
@@ -288,22 +326,26 @@ st.markdown("""
     background: linear-gradient(90deg, #10B981, #8B5CF6);
 }
 
-/* Exit Load Simulator Primary Result */
+/* Exit Load Simulator Glass Hero Result */
 .sim-hero-result {
-    background: #0D1424;
-    border-radius: 16px;
-    padding: 24px 26px;
+    background: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 18px;
+    padding: 22px 24px;
     margin-bottom: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.09);
 }
 .sim-primary-label {
-    font-size: 0.75rem;
+    font-size: 0.74rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: #94A3B8;
 }
 .sim-primary-val {
-    font-size: 2.6rem;
+    font-size: 2.5rem;
     font-weight: 800;
     line-height: 1.1;
     margin: 6px 0 14px 0;
@@ -313,11 +355,11 @@ st.markdown("""
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
     padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 .sim-sub-label {
     font-size: 0.72rem;
-    color: #64748B;
+    color: #94A3B8;
     text-transform: uppercase;
 }
 .sim-sub-val {
@@ -336,23 +378,23 @@ st.markdown("""
     font-size: 0.72rem;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #64748B;
+    color: #94A3B8;
     padding: 8px 6px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .scenario-table td {
     padding: 10px 6px;
     font-size: 0.85rem;
-    color: #CBD5E1;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    color: #E2E8F0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 .scenario-table tr.active-row td {
     color: #10B981;
-    font-weight: 600;
+    font-weight: 700;
 }
 .sim-disclaimer {
     font-size: 0.74rem;
-    color: #64748B;
+    color: #94A3B8;
     margin-top: 12px;
     line-height: 1.45;
 }
@@ -419,18 +461,18 @@ withdrawal_mentions = int(low_reviews.str.contains("withdraw|redeem|bank|money|d
 support_mentions = int(low_reviews.str.contains("support|customer|reply|help|call", na=False).sum())
 app_bug_mentions = int(low_reviews.str.contains("bug|crash|slow|login|error|glitch", na=False).sum())
 
-# --- FLAT HEADER ---
+# --- GLASS HEADER ---
 st.markdown(f"""
 <div class="hero-header">
-    <div class="hero-badge">Product Intelligence Dashboard</div>
+    <div class="hero-badge">⚡ Product Intelligence Dashboard</div>
     <div class="hero-title">Groww Review Pulse & Fee Inspector</div>
     <div class="hero-sub">
-        Analyzing {total_reviews:,} Play Store reviews &bull; Mutual Fund continuity & exit load transparency
+        Analyzing {total_reviews:,} Play Store reviews &bull; Mutual Fund continuity &amp; exit load transparency
     </div>
 </div>
 """, unsafe_allow_html=True)
 
-# --- CONNECTED 4-METRIC KPI STRIP ---
+# --- CONNECTED GLASS 4-METRIC KPI STRIP ---
 st.markdown(f"""
 <div class="kpi-strip">
     <div class="kpi-cell">
@@ -489,10 +531,10 @@ with tab1:
             y=y_vals,
             mode="lines+markers",
             name="Actual Volume",
-            line=dict(color="#10B981", width=2.5, shape="spline"),
-            marker=dict(size=7, color="#10B981"),
+            line=dict(color="#10B981", width=2.8, shape="spline"),
+            marker=dict(size=7, color="#34D399"),
             fill="tozeroy",
-            fillcolor="rgba(16, 185, 129, 0.12)",
+            fillcolor="rgba(16, 185, 129, 0.16)",
             hovertemplate="<b>%{x}</b><br>Reviews: %{y}<extra></extra>"
         ))
         fig_wave.add_trace(go.Scatter(
@@ -500,18 +542,18 @@ with tab1:
             y=y_baseline,
             mode="lines",
             name="Engagement Index",
-            line=dict(color="#8B5CF6", width=2, shape="spline", dash="dot"),
+            line=dict(color="#8B5CF6", width=2.2, shape="spline", dash="dot"),
             hovertemplate="<b>%{x}</b><br>Index: %{y}<extra></extra>"
         ))
         fig_wave.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#94A3B8", family="Inter"),
+            font=dict(color="#CBD5E1", family="Inter"),
             margin=dict(l=10, r=10, t=10, b=10),
             height=290,
             legend=dict(orientation="h", yanchor="top", y=1.12, xanchor="right", x=1),
             xaxis=dict(showgrid=False, zeroline=False),
-            yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.04)", zeroline=False),
+            yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", zeroline=False),
         )
         st.plotly_chart(fig_wave, use_container_width=True)
 
@@ -525,7 +567,7 @@ with tab1:
             hole=0.72,
             marker=dict(
                 colors=["#10B981", "#F59E0B", "#F43F5E"],
-                line=dict(color="#080D18", width=2)
+                line=dict(color="#060A14", width=2)
             ),
             textinfo="percent",
             hovertemplate="<b>%{label}</b><br>Count: %{value} (%{percent})<extra></extra>"
@@ -539,13 +581,13 @@ with tab1:
             showlegend=True,
             legend=dict(orientation="h", yanchor="bottom", y=-0.12, xanchor="center", x=0.5),
             annotations=[dict(
-                text=f"<b>{total_reviews}</b><br><span style='font-size:11px;color:#64748B'>Total</span>",
+                text=f"<b>{total_reviews}</b><br><span style='font-size:11px;color:#94A3B8'>Total</span>",
                 x=0.5, y=0.5, font_size=20, showarrow=False, font_color="#F8FAFC"
             )]
         )
         st.plotly_chart(fig_donut, use_container_width=True)
 
-    st.markdown("<hr style='border-color:rgba(255,255,255,0.05); margin:16px 0;'>", unsafe_allow_html=True)
+    st.markdown("<hr style='border-color:rgba(255,255,255,0.07); margin:16px 0;'>", unsafe_allow_html=True)
 
     col_fric, col_gauge = st.columns([1.45, 1])
 
@@ -560,18 +602,11 @@ with tab1:
             ("App Lag, Login & Glitches", app_bug_mentions, "Warning", "badge-warn"),
         ]
 
-        items_html = ""
-        for label, count, severity, badge_cls in friction_rows:
-            items_html += f"""
-            <div class="friction-item">
-                <div>
-                    <div style="font-size:0.9rem; font-weight:600; color:#F8FAFC;">{label}</div>
-                    <div style="font-size:0.78rem; color:#64748B;">Mentioned in {count} low-rating reviews</div>
-                </div>
-                <span class="{badge_cls}">{severity}</span>
-            </div>
-            """
-        st.markdown(f'<div class="flat-surface">{items_html}</div>', unsafe_allow_html=True)
+        items_html = "".join([
+            f'<div class="friction-item"><div><div style="font-size:0.9rem;font-weight:600;color:#F8FAFC;">{label}</div><div style="font-size:0.78rem;color:#94A3B8;">Mentioned in {count} low-rating reviews</div></div><span class="{badge_cls}">{severity}</span></div>'
+            for label, count, severity, badge_cls in friction_rows
+        ])
+        st.markdown(f'<div class="glass-surface">{items_html}</div>', unsafe_allow_html=True)
 
     with col_gauge:
         st.markdown('<div class="section-title">Overall Pulse Health</div>', unsafe_allow_html=True)
@@ -582,11 +617,11 @@ with tab1:
             value=round(pos_pct, 1),
             number={"suffix": "%", "font": {"size": 34, "color": "#F8FAFC"}},
             gauge={
-                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#334155"},
+                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#475569"},
                 "bar": {"color": "#10B981"},
                 "bgcolor": "rgba(0,0,0,0)",
                 "borderwidth": 0,
-                "steps": [{"range": [0, 100], "color": "rgba(16, 185, 129, 0.1)"}],
+                "steps": [{"range": [0, 100], "color": "rgba(16, 185, 129, 0.12)"}],
             }
         ))
         fig_gauge.update_layout(
@@ -630,13 +665,7 @@ with tab2:
 
         filtered_df = df if selected_star == "All Ratings" else df[df["rating"] == int(selected_star[0])]
 
-        st.markdown("""
-        <div class="fb-col-headers">
-            <div>Message</div>
-            <div style="text-align:center;">Sentiment</div>
-            <div style="text-align:right;">Score</div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown('<div class="fb-col-headers"><div>Message</div><div style="text-align:center;">Sentiment</div><div style="text-align:right;">Score</div></div>', unsafe_allow_html=True)
 
         for _, row in filtered_df.head(8).iterrows():
             user_name = str(row["user"])
@@ -658,23 +687,12 @@ with tab2:
 
             tags_html = "".join([f'<span class="fb-tag">{tg}</span>' for tg in get_tags(msg)])
 
-            st.markdown(f"""
-            <div class="fb-row">
-                <div class="fb-user-block">
-                    <div class="fb-avatar">{initials}</div>
-                    <div>
-                        <div class="fb-name">{user_name}</div>
-                        <div class="fb-msg">{msg}</div>
-                        <div class="fb-tags">{tags_html}</div>
-                    </div>
-                </div>
-                <div><div class="sentiment-pill {pill_cls}"></div></div>
-                <div class="fb-score">{score_val}</div>
-            </div>
-            """, unsafe_allow_html=True)
+            st.markdown(
+                f'<div class="fb-row"><div class="fb-user-block"><div class="fb-avatar">{initials}</div><div><div class="fb-name">{user_name}</div><div class="fb-msg">{msg}</div><div class="fb-tags">{tags_html}</div></div></div><div><div class="sentiment-pill {pill_cls}"></div></div><div class="fb-score">{score_val}</div></div>',
+                unsafe_allow_html=True
+            )
 
     with fb_side:
-        # 1. Dynamic Topic Breakdown
         st.markdown('<div class="section-title">Topic Breakdown</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-sub">Detected across all reviews</div>', unsafe_allow_html=True)
 
@@ -689,7 +707,7 @@ with tab2:
             hole=0.68,
             marker=dict(
                 colors=["#10B981", "#8B5CF6", "#38BDF8", "#F43F5E"],
-                line=dict(color="#080D18", width=2)
+                line=dict(color="#060A14", width=2)
             ),
             textinfo="percent",
             textfont=dict(size=11, color="#F8FAFC"),
@@ -701,11 +719,10 @@ with tab2:
             height=190,
             margin=dict(l=5, r=5, t=5, b=5),
             showlegend=True,
-            legend=dict(font=dict(size=10, color="#94A3B8"), orientation="v", y=0.5)
+            legend=dict(font=dict(size=10, color="#CBD5E1"), orientation="v", y=0.5)
         )
         st.plotly_chart(fig_topic, use_container_width=True)
 
-        # 2. Dynamic Sentiment Trend (Chunked across dataset order)
         st.markdown('<div class="section-title" style="margin-top:8px;">Sentiment Trend</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-sub">Positive % across review batches</div>', unsafe_allow_html=True)
 
@@ -722,12 +739,12 @@ with tab2:
         fig_trend = go.Figure()
         fig_trend.add_trace(go.Scatter(
             x=batch_labels, y=batch_pos, mode="lines+markers",
-            line=dict(color="#10B981", width=2, shape="spline"),
+            line=dict(color="#10B981", width=2.2, shape="spline"),
             marker=dict(size=5), name="Positive %"
         ))
         fig_trend.add_trace(go.Scatter(
             x=batch_labels, y=batch_neg, mode="lines+markers",
-            line=dict(color="#8B5CF6", width=2, shape="spline"),
+            line=dict(color="#8B5CF6", width=2.2, shape="spline"),
             marker=dict(size=5), name="Negative %"
         ))
         fig_trend.update_layout(
@@ -736,34 +753,20 @@ with tab2:
             height=150,
             margin=dict(l=5, r=5, t=5, b=20),
             showlegend=False,
-            xaxis=dict(showgrid=False, tickfont=dict(size=10, color="#64748B")),
-            yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.04)", showticklabels=False)
+            xaxis=dict(showgrid=False, tickfont=dict(size=10, color="#94A3B8")),
+            yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", showticklabels=False)
         )
         st.plotly_chart(fig_trend, use_container_width=True)
 
-        # 3. Dynamic Top Issues Share
         low_total = max(1, len(low_reviews))
         p_exit = min(100, int(round((exit_load_mentions / low_total) * 100)))
         p_with = min(100, int(round((withdrawal_mentions / low_total) * 100)))
         p_bugs = min(100, int(round((app_bug_mentions / low_total) * 100)))
 
-        st.markdown(f"""
-        <div class="flat-surface" style="margin-top:8px;">
-            <div class="section-title" style="margin-bottom:10px;">Top Issues (% of low ratings)</div>
-            <div class="issue-row">
-                <div class="issue-label"><span>Exit Load &amp; Fees</span><span>{p_exit}%</span></div>
-                <div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_exit}%;"></div></div>
-            </div>
-            <div class="issue-row">
-                <div class="issue-label"><span>Withdrawal Delays</span><span>{p_with}%</span></div>
-                <div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_with}%;"></div></div>
-            </div>
-            <div class="issue-row" style="margin-bottom:0;">
-                <div class="issue-label"><span>App Lag &amp; Glitches</span><span>{p_bugs}%</span></div>
-                <div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_bugs}%;"></div></div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="glass-surface" style="margin-top:8px;"><div class="section-title" style="margin-bottom:10px;">Top Issues (% of low ratings)</div><div class="issue-row"><div class="issue-label"><span>Exit Load &amp; Fees</span><span>{p_exit}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_exit}%;"></div></div></div><div class="issue-row"><div class="issue-label"><span>Withdrawal Delays</span><span>{p_with}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_with}%;"></div></div></div><div class="issue-row" style="margin-bottom:0;"><div class="issue-label"><span>App Lag &amp; Glitches</span><span>{p_bugs}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_bugs}%;"></div></div></div></div>',
+            unsafe_allow_html=True
+        )
 
 # ==========================================
 # TAB 3: EXIT LOAD INTELLIGENCE SIMULATOR
@@ -775,7 +778,6 @@ with tab3:
     sim_left, sim_mid, sim_right = st.columns([1.05, 1.55, 1.1])
 
     with sim_left:
-        st.markdown('<div class="flat-surface">', unsafe_allow_html=True)
         fund_type = st.selectbox(
             "Fund Category",
             ["Equity Mutual Fund (1% < 365d)", "Debt / Liquid Fund (0.5% < 7d)", "Custom Rule"]
@@ -794,37 +796,18 @@ with tab3:
         inv = st.number_input("Redemption Amount (₹)", min_value=1000, max_value=10000000, value=50000, step=1000)
         max_slider = max(365, cutoff_days + 30)
         days = st.slider("Holding Period (Days)", 1, max_slider, min(90, max_slider))
-        st.markdown('</div>', unsafe_allow_html=True)
 
     fee = (inv * (exit_rate / 100.0)) if days < cutoff_days else 0.0
     net = inv - fee
     days_left = max(0, cutoff_days - days)
 
     with sim_mid:
-        # Prominent Primary Result Card
         fee_color = "#F43F5E" if fee > 0 else "#10B981"
-        st.markdown(f"""
-        <div class="sim-hero-result">
-            <div class="sim-primary-label">Estimated Exit Load</div>
-            <div class="sim-primary-val" style="color:{fee_color};">₹{fee:,.2f}</div>
-            <div class="sim-sub-row">
-                <div>
-                    <div class="sim-sub-label">Net Payout</div>
-                    <div class="sim-sub-val" style="color:#10B981;">₹{net:,.0f}</div>
-                </div>
-                <div>
-                    <div class="sim-sub-label">Redemption</div>
-                    <div class="sim-sub-val">₹{inv:,.0f}</div>
-                </div>
-                <div>
-                    <div class="sim-sub-label">Holding Period</div>
-                    <div class="sim-sub-val">{days} days</div>
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="sim-hero-result"><div class="sim-primary-label">Estimated Exit Load</div><div class="sim-primary-val" style="color:{fee_color};">₹{fee:,.2f}</div><div class="sim-sub-row"><div><div class="sim-sub-label">Net Payout</div><div class="sim-sub-val" style="color:#10B981;">₹{net:,.0f}</div></div><div><div class="sim-sub-label">Redemption</div><div class="sim-sub-val">₹{inv:,.0f}</div></div><div><div class="sim-sub-label">Holding Period</div><div class="sim-sub-val">{days} days</div></div></div></div>',
+            unsafe_allow_html=True
+        )
 
-        # Fee Cliff Chart (No Box Around Heading)
         st.markdown('<div class="section-title">Exit Load Cliff Timeline</div>', unsafe_allow_html=True)
         st.markdown('<div class="section-sub">Shows when your redemption becomes 100% fee-free</div>', unsafe_allow_html=True)
 
@@ -837,9 +820,9 @@ with tab3:
             y=y_fees,
             mode="lines",
             name="Exit Load (₹)",
-            line=dict(color="#8B5CF6", width=2.5, shape="hv"),
+            line=dict(color="#8B5CF6", width=2.8, shape="hv"),
             fill="tozeroy",
-            fillcolor="rgba(139, 92, 246, 0.12)",
+            fillcolor="rgba(139, 92, 246, 0.16)",
             hovertemplate="Day %{x}<br>Fee: ₹%{y:,.0f}<extra></extra>"
         ))
         fig_cliff.add_trace(go.Scatter(
@@ -847,7 +830,7 @@ with tab3:
             y=[fee],
             mode="markers+text",
             name="Your Selection",
-            marker=dict(size=11, color="#10B981", line=dict(color="#F8FAFC", width=2)),
+            marker=dict(size=12, color="#10B981", line=dict(color="#F8FAFC", width=2)),
             text=[f"Day {days}: ₹{fee:,.0f}"],
             textposition="top center",
             textfont=dict(color="#F8FAFC", size=11),
@@ -856,27 +839,21 @@ with tab3:
         fig_cliff.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#94A3B8", family="Inter"),
+            font=dict(color="#CBD5E1", family="Inter"),
             height=220,
             margin=dict(l=10, r=10, t=22, b=10),
             showlegend=False,
             xaxis=dict(title="Holding Period (Days)", showgrid=False, zeroline=False),
-            yaxis=dict(title="Exit Load (₹)", showgrid=True, gridcolor="rgba(255,255,255,0.04)", zeroline=False)
+            yaxis=dict(title="Exit Load (₹)", showgrid=True, gridcolor="rgba(255,255,255,0.06)", zeroline=False)
         )
         st.plotly_chart(fig_cliff, use_container_width=True)
 
     with sim_right:
         scenarios = [30, 90, 180, 365] if cutoff_days >= 30 else [1, 3, 7, 30]
-        rows_html = ""
-        for sc_day in scenarios:
-            sc_fee = (inv * (exit_rate / 100.0)) if sc_day < cutoff_days else 0.0
-            row_cls = "active-row" if sc_fee == 0 else ""
-            rows_html += f"""
-            <tr class="{row_cls}">
-                <td>{sc_day} days</td>
-                <td style="text-align:right;">₹{sc_fee:,.0f}</td>
-            </tr>
-            """
+        rows_html = "".join([
+            f'<tr class="{"active-row" if ((inv * (exit_rate / 100.0)) if sc_day < cutoff_days else 0.0) == 0 else ""}"><td>{sc_day} days</td><td style="text-align:right;">₹{((inv * (exit_rate / 100.0)) if sc_day < cutoff_days else 0.0):,.0f}</td></tr>'
+            for sc_day in scenarios
+        ])
 
         status_msg = (
             f"Wait <b>{days_left} more days</b> to save <b style='color:#10B981;'>₹{fee:,.0f}</b> in exit load."
@@ -884,26 +861,7 @@ with tab3:
             else "<b style='color:#10B981;'>Fee-free redemption!</b> You have passed the exit load window."
         )
 
-        st.markdown(f"""
-        <div class="flat-surface">
-            <div class="section-title" style="margin-bottom:8px;">Compare Scenarios</div>
-            <table class="scenario-table">
-                <thead>
-                    <tr>
-                        <th>Holding Period</th>
-                        <th style="text-align:right;">Assumed Fee</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {rows_html}
-                </tbody>
-            </table>
-            <div class="sim-disclaimer">
-                Illustrative calculation using a {exit_rate:.2g}% exit load before {cutoff_days} days, not an official Groww or mutual fund scheme rule.
-            </div>
-        </div>
-        <div class="flat-surface">
-            <div class="section-title" style="margin-bottom:6px;">Smart Redemption Insight</div>
-            <div style="font-size:0.84rem; color:#CBD5E1; line-height:1.5;">{status_msg}</div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="glass-surface"><div class="section-title" style="margin-bottom:8px;">Compare Scenarios</div><table class="scenario-table"><thead><tr><th>Holding Period</th><th style="text-align:right;">Assumed Fee</th></tr></thead><tbody>{rows_html}</tbody></table><div class="sim-disclaimer">Illustrative calculation using a {exit_rate:.2g}% exit load before {cutoff_days} days, not an official Groww or mutual fund scheme rule.</div></div><div class="glass-surface"><div class="section-title" style="margin-bottom:6px;">Smart Redemption Insight</div><div style="font-size:0.84rem;color:#E2E8F0;line-height:1.5;">{status_msg}</div></div>',
+            unsafe_allow_html=True
+        )
