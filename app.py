@@ -291,7 +291,33 @@ with tab1:
         )
         st.plotly_chart(fig_area, use_container_width=True)
 
-    # RIGHT: Glass Donut Chart (Sentiment Split)
+            fig_donut = go.Figure(data=[go.Pie(
+            labels=["Positive (4-5★)", "Neutral (3★)", "Negative (1-2★)"],
+            values=[pos_count, neu_count, neg_count],
+            hole=0.68,
+            marker=dict(
+                colors=["#10B981", "#F59E0B", "#F43F5E"],
+                line=dict(color="#0A1120", width=2)
+            ),
+            textinfo="percent",
+            hovertemplate="<b>%{label}</b><br>Count: %{value} (%{percent})<extra></extra>"
+        )])
+
+        fig_donut.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#F8FAFC", family="Inter"),
+            margin=dict(l=10, r=10, t=10, b=10),
+            height=310,
+            showlegend=True,
+            legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5),
+            annotations=[dict(
+                text=f"<b>{total_reviews}</b><br><span style='font-size:11px;color:#94A3B8'>Total</span>",
+                x=0.5, y=0.5, font_size=22, showarrow=False, font_color="#F8FAFC"
+            )]
+        )
+        st.plotly_chart(fig_donut, use_container_width=True)
+
     with col_right:
         st.markdown("""
         <div class="glass-panel">
