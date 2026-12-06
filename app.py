@@ -294,6 +294,71 @@ st.markdown("""
     background: linear-gradient(90deg, #38BDF8, #A855F7);
 }
 
+/* Exit Load Intelligence (Tab 3) Styles */
+.sim-mini-card {
+    background: rgba(15, 23, 42, 0.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+.sim-mini-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94A3B8;
+    margin-bottom: 4px;
+}
+.sim-mini-val {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #F8FAFC;
+}
+.scenario-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 6px;
+}
+.scenario-table th {
+    text-align: left;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94A3B8;
+    padding: 8px 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.scenario-table td {
+    padding: 10px 6px;
+    font-size: 0.86rem;
+    color: #E2E8F0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.scenario-table tr.active-row td {
+    background: rgba(16, 185, 129, 0.1);
+    color: #10B981;
+    font-weight: 700;
+}
+.sim-disclaimer {
+    font-size: 0.74rem;
+    color: #64748B;
+    margin-top: 12px;
+    line-height: 1.4;
+}
+.sim-info-list {
+    font-size: 0.8rem;
+    color: #CBD5E1;
+    line-height: 1.55;
+    padding-left: 16px;
+    margin: 6px 0 0 0;
+}
+.sim-info-list li {
+    margin-bottom: 6px;
+}
+
 /* Tabs Styling */
 .stTabs [data-baseweb="tab-list"] {
     background: rgba(15, 23, 42, 0.55);
@@ -417,7 +482,7 @@ with c4:
 st.markdown("<br>", unsafe_allow_html=True)
 
 # --- TABS ---
-tab1, tab2, tab3 = st.tabs(["📊 Analytics Overview", "💬 User Feedback", "🧮 Fee Simulator"])
+tab1, tab2, tab3 = st.tabs(["📊 Analytics Overview", "💬 User Feedback", "🧮 Exit Load Intelligence"])
 
 # ==========================================
 # TAB 1: ANALYTICS OVERVIEW
@@ -642,7 +707,6 @@ with tab2:
             """, unsafe_allow_html=True)
 
     with fb_side:
-        # 1. Topic Breakdown Donut
         st.markdown("""
         <div class="glass-panel">
             <div class="panel-title">Topic Breakdown</div>
@@ -671,7 +735,6 @@ with tab2:
         )
         st.plotly_chart(fig_topic, use_container_width=True)
 
-        # 2. Sentiment Trend Mini Wave
         st.markdown("""
         <div class="glass-panel">
             <div class="panel-title">Sentiment Trend</div>
@@ -704,7 +767,6 @@ with tab2:
         )
         st.plotly_chart(fig_trend, use_container_width=True)
 
-        # 3. Top Issues Progress Bars
         st.markdown("""
         <div class="side-card">
             <div class="side-title">Top Issues</div>
@@ -724,27 +786,175 @@ with tab2:
         """, unsafe_allow_html=True)
 
 # ==========================================
-# TAB 3: EXIT LOAD FEE SIMULATOR
+# TAB 3: EXIT LOAD INTELLIGENCE SIMULATOR
 # ==========================================
 with tab3:
     st.markdown("""
     <div class="glass-panel">
-        <div class="panel-title">Exit Load Fee Simulator</div>
-        <div class="panel-sub">Estimate mutual fund redemption charges upfront</div>
+        <div class="panel-title">Exit Load Intelligence</div>
+        <div class="panel-sub">Understand your redemption costs before making investment decisions</div>
     </div>
     """, unsafe_allow_html=True)
 
-    c_left, c_right = st.columns(2)
-    with c_left:
-        inv = st.number_input("Redemption Amount (₹)", value=50000, step=1000)
-        days = st.slider("Holding Period (Days)", 1, 365, 90)
-    with c_right:
-        fee = (inv * 0.01) if days < 365 else 0
-        net = inv - fee
+    # 3-Zone Dark Glass Layout: Controls (Left) | Hero + Cliff Chart (Center) | Scenarios & Guide (Right)
+    sim_left, sim_mid, sim_right = st.columns([1.05, 1.55, 1.1])
+
+    with sim_left:
+        st.markdown('<div class="side-card"><div class="side-title">⚙️ Simulation Controls</div>', unsafe_allow_html=True)
+
+        fund_type = st.selectbox(
+            "Fund Category",
+            ["Equity Mutual Fund (1% < 365d)", "Debt / Liquid Fund (0.5% < 7d)", "Custom Rule"]
+        )
+
+        if fund_type == "Equity Mutual Fund (1% < 365d)":
+            exit_rate = 1.0
+            cutoff_days = 365
+        elif fund_type == "Debt / Liquid Fund (0.5% < 7d)":
+            exit_rate = 0.5
+            cutoff_days = 7
+        else:
+            exit_rate = st.slider("Exit Load Rate (%)", 0.0, 3.0, 1.0, 0.25)
+            cutoff_days = st.slider("Exit Load Window (Days)", 7, 730, 365, 1)
+
+        inv = st.number_input("Redemption Amount (₹)", min_value=1000, max_value=10000000, value=50000, step=1000)
+        max_slider = max(365, cutoff_days + 30)
+        days = st.slider("Holding Period (Days)", 1, max_slider, min(90, max_slider))
+
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    # Core Calculation
+    fee = (inv * (exit_rate / 100.0)) if days < cutoff_days else 0.0
+    net = inv - fee
+    days_left = max(0, cutoff_days - days)
+
+    with sim_mid:
+        # 4-Card Summary Grid (2x2)
+        m1, m2 = st.columns(2)
+        with m1:
+            st.markdown(f"""
+            <div class="sim-mini-card">
+                <div class="sim-mini-label">Redemption Amount</div>
+                <div class="sim-mini-val">₹{inv:,.0f}</div>
+            </div>
+            """, unsafe_allow_html=True)
+        with m2:
+            st.markdown(f"""
+            <div class="sim-mini-card">
+                <div class="sim-mini-label">Holding Period</div>
+                <div class="sim-mini-val">{days} days</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        m3, m4 = st.columns(2)
+        with m3:
+            st.markdown(f"""
+            <div class="sim-mini-card">
+                <div class="sim-mini-label">Estimated Exit Load</div>
+                <div class="sim-mini-val" style="color:#FB7185;">₹{fee:,.0f}</div>
+            </div>
+            """, unsafe_allow_html=True)
+        with m4:
+            st.markdown(f"""
+            <div class="sim-mini-card">
+                <div class="sim-mini-label">Net Payout</div>
+                <div class="sim-mini-val" style="color:#10B981;">₹{net:,.0f}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        # Fee Cliff Chart
+        st.markdown("""
+        <div class="glass-panel" style="margin-top:4px;">
+            <div class="panel-title">Exit Load Cliff Timeline</div>
+            <div class="panel-sub">Shows when your redemption becomes 100% fee-free</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        x_days = sorted(list(set([1, max(1, cutoff_days // 4), max(1, cutoff_days // 2), max(1, cutoff_days - 1), cutoff_days, max_slider])))
+        y_fees = [(inv * (exit_rate / 100.0)) if d < cutoff_days else 0.0 for d in x_days]
+
+        fig_cliff = go.Figure()
+        fig_cliff.add_trace(go.Scatter(
+            x=x_days,
+            y=y_fees,
+            mode="lines",
+            name="Exit Load (₹)",
+            line=dict(color="#EC4899", width=3, shape="hv"),
+            fill="tozeroy",
+            fillcolor="rgba(236, 72, 153, 0.14)",
+            hovertemplate="Day %{x}<br>Fee: ₹%{y:,.0f}<extra></extra>"
+        ))
+        fig_cliff.add_trace(go.Scatter(
+            x=[days],
+            y=[fee],
+            mode="markers+text",
+            name="Your Selection",
+            marker=dict(size=12, color="#10B981", line=dict(color="#F8FAFC", width=2)),
+            text=[f"Day {days}: ₹{fee:,.0f}"],
+            textposition="top center",
+            textfont=dict(color="#F8FAFC", size=11),
+            hovertemplate="<b>Selected: Day %{x}</b><br>Fee: ₹%{y:,.0f}<extra></extra>"
+        ))
+        fig_cliff.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#CBD5E1", family="Inter"),
+            height=225,
+            margin=dict(l=15, r=15, t=25, b=15),
+            showlegend=False,
+            xaxis=dict(title="Holding Period (Days)", showgrid=False, zeroline=False),
+            yaxis=dict(title="Exit Load (₹)", showgrid=True, gridcolor="rgba(255,255,255,0.06)", zeroline=False)
+        )
+        st.plotly_chart(fig_cliff, use_container_width=True)
+
+    with sim_right:
+        # Scenario Comparison Table
+        scenarios = [30, 90, 180, 365] if cutoff_days >= 30 else [1, 3, 7, 30]
+        rows_html = ""
+        for sc_day in scenarios:
+            sc_fee = (inv * (exit_rate / 100.0)) if sc_day < cutoff_days else 0.0
+            row_cls = "active-row" if sc_fee == 0 else ""
+            rows_html += f"""
+            <tr class="{row_cls}">
+                <td>{sc_day} days</td>
+                <td style="text-align:right;">₹{sc_fee:,.0f}</td>
+            </tr>
+            """
+
         st.markdown(f"""
-        <div class="kpi-card" style="margin-top:8px;">
-            <div class="kpi-label">Estimated Exit Load (1% if &lt; 365 days)</div>
-            <div class="kpi-value" style="color:#F43F5E;">₹ {fee:,.2f}</div>
-            <div class="kpi-delta" style="color:#10B981;">Net Payout: ₹ {net:,.2f}</div>
+        <div class="side-card">
+            <div class="side-title">📊 Compare Scenarios</div>
+            <table class="scenario-table">
+                <thead>
+                    <tr>
+                        <th>Holding Period</th>
+                        <th style="text-align:right;">Assumed Fee</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {rows_html}
+                </tbody>
+            </table>
+            <div class="sim-disclaimer">
+                Illustrative calculation using a {exit_rate:.2g}% exit load before {cutoff_days} days, not an official Groww or mutual fund scheme rule.
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # Compact Guide Card
+        status_msg = (
+            f"Wait <b>{days_left} more days</b> to save <b style='color:#10B981;'>₹{fee:,.0f}</b> in exit load."
+            if days_left > 0
+            else "<b style='color:#10B981;'>Fee-free redemption!</b> You have passed the exit load window."
+        )
+        st.markdown(f"""
+        <div class="side-card">
+            <div class="side-title">💡 Smart Redemption Insight</div>
+            <div style="font-size:0.84rem; color:#F8FAFC; margin-bottom:8px;">{status_msg}</div>
+            <ul class="sim-info-list">
+                <li>Exit load is deducted from your NAV at redemption.</li>
+                <li>SIP installments are evaluated individually on a FIFO basis.</li>
+                <li>Always verify scheme-specific rules in the fund fact sheet.</li>
+            </ul>
         </div>
         """, unsafe_allow_html=True)
