@@ -1,7 +1,11 @@
+import os
+import math
+import textwrap
+from datetime import date, timedelta
+
 import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
-import os
 
 # --- PAGE CONFIGURATION ---
 st.set_page_config(
@@ -11,395 +15,492 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# --- GLASSMORPHISM + AMBIENT GLOW CSS ---
+# --- EMERALD SLIDER THEME ---
+try:
+    _cfg_path = os.path.join(".streamlit", "config.toml")
+    if not os.path.exists(_cfg_path):
+        os.makedirs(".streamlit", exist_ok=True)
+        with open(_cfg_path, "w", encoding="utf-8") as _f:
+            _f.write(
+                '[theme]\nbase = "dark"\nprimaryColor = "#10B981"\n'
+                'backgroundColor = "#060918"\nsecondaryBackgroundColor = "#0F162E"\n'
+                'textColor = "#F8FAFC"\n'
+            )
+except OSError:
+    pass
+
+# --- MINIMALIST SVG ICONS ---
+ICON_PULSE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>'
+ICON_MSG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>'
+ICON_STAR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>'
+ICON_UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
+ICON_DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F43F5E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline><polyline points="17 18 23 18 23 12"></polyline></svg>'
+
+PLOTLY_CONFIG = {"displayModeBar": False}
+
+
+def render_html(html: str) -> None:
+    """Render HTML cleanly without accidental Markdown code blocks."""
+    cleaned = "\n".join(line.lstrip() for line in textwrap.dedent(html).splitlines() if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
+
+
+# --- GLOBAL CSS (ALL TABS COMBINED) ---
 st.markdown("""
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-/* Rich Ambient Glow Background for Glassmorphism */
 .stApp {
-    background:
-        radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.22), transparent 34%),
-        radial-gradient(circle at 86% 18%, rgba(139, 92, 246, 0.24), transparent 36%),
-        radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 82% 75%, rgba(236, 72, 153, 0.12), transparent 35%),
-        #060A14;
+    background-color: #060918;
+    background-image:
+        radial-gradient(ellipse 95% 34% at 22% 28%, rgba(56, 189, 248, 0.24) 0%, rgba(99, 102, 241, 0.16) 42%, transparent 72%),
+        radial-gradient(ellipse 90% 30% at 72% 48%, rgba(168, 85, 247, 0.24) 0%, rgba(236, 72, 153, 0.14) 45%, transparent 74%),
+        radial-gradient(ellipse 85% 32% at 36% 74%, rgba(16, 185, 129, 0.20) 0%, rgba(37, 99, 235, 0.22) 48%, transparent 76%),
+        linear-gradient(125deg,
+            rgba(6, 9, 24, 0.96) 0%,
+            rgba(18, 36, 86, 0.55) 26%,
+            rgba(76, 29, 118, 0.42) 48%,
+            rgba(14, 78, 110, 0.48) 72%,
+            rgba(6, 9, 24, 0.96) 100%
+        );
     background-attachment: fixed;
     color: #F8FAFC;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.stApp::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+        linear-gradient(112deg, transparent 18%, rgba(56, 189, 248, 0.08) 31%, rgba(192, 132, 252, 0.10) 41%, rgba(45, 212, 191, 0.07) 50%, transparent 63%),
+        linear-gradient(158deg, transparent 35%, rgba(99, 102, 241, 0.09) 49%, rgba(244, 114, 182, 0.06) 58%, transparent 72%);
+}
+[data-testid="stAppViewContainer"], [data-testid="stHeader"] { background: transparent !important; }
+
+.block-container {
+    padding-top: 2rem !important;
+    padding-bottom: 3rem !important;
+    max-width: 1380px;
 }
 
 #MainMenu, footer, header {visibility: hidden;}
 
-/* Glass Header */
+.hero-header,
+.kpi-card,
+.glass-surface,
+.fb-row,
+.xl-card,
+.fe-box,
+.st-key-xl_inputs,
+[data-testid="stPlotlyChart"] {
+    background: linear-gradient(145deg, rgba(13, 20, 42, 0.64) 0%, rgba(8, 12, 28, 0.54) 100%) !important;
+    backdrop-filter: blur(26px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(185%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
+    box-shadow: 0 18px 42px rgba(2, 4, 14, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-testid="stPlotlyChart"] {
+    border-radius: 16px !important;
+    padding: 10px 12px !important;
+    margin-bottom: 16px !important;
+}
+
+/* Header */
 .hero-header {
-    background: rgba(15, 23, 42, 0.42);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 20px;
-    padding: 20px 26px;
+    border-radius: 16px;
+    padding: 18px 24px;
     margin-bottom: 18px;
-    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
+.hero-left { display: flex; align-items: center; gap: 14px; }
+.hero-icon {
+    width: 40px; height: 40px; border-radius: 11px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    display: flex; align-items: center; justify-content: center;
+}
+.hero-title { font-size: 1.35rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.02em; margin: 0; }
+.hero-sub { color: #94A3B8; font-size: 0.82rem; margin-top: 2px; }
 .hero-badge {
-    display: inline-block;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    color: #10B981;
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    padding: 3px 10px;
-    border-radius: 999px;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-}
-.hero-title {
-    font-size: 1.8rem;
-    font-weight: 800;
-    background: linear-gradient(90deg, #F8FAFC 0%, #34D399 55%, #A78BFA 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    margin: 0;
-    letter-spacing: -0.02em;
-}
-.hero-sub {
-    color: #94A3B8;
-    font-size: 0.88rem;
-    margin-top: 4px;
+    font-size: 0.72rem; font-weight: 600; color: #6EE7B7;
+    background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.32);
+    padding: 5px 12px; border-radius: 99px;
 }
 
-/* Connected Glass 4-Metric KPI Strip */
-.kpi-strip {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    background: rgba(15, 23, 42, 0.44);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 18px;
-    overflow: hidden;
-    margin-bottom: 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+/* KPI Cards */
+.kpi-card {
+    border-radius: 16px; padding: 18px 20px; margin-bottom: 16px;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
-.kpi-cell {
-    padding: 18px 22px;
-    border-right: 1px solid rgba(255, 255, 255, 0.07);
+.kpi-card:hover {
+    border-color: rgba(129, 140, 248, 0.48) !important;
+    box-shadow: 0 20px 46px rgba(2, 4, 14, 0.80), 0 0 28px rgba(99, 102, 241, 0.20) !important;
+    transform: translateY(-2px);
 }
-.kpi-cell:last-child {
-    border-right: none;
-}
-.kpi-label {
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: #94A3B8;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 6px;
-}
-.kpi-value {
-    font-size: 1.85rem;
-    font-weight: 800;
-    color: #F8FAFC;
-    line-height: 1.15;
-}
-.kpi-delta {
-    font-size: 0.76rem;
-    margin-top: 5px;
-    color: #94A3B8;
-}
+.kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.kpi-label { font-size: 0.71rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.06em; }
+.kpi-value { font-size: 1.82rem; font-weight: 700; color: #FFFFFF; letter-spacing: -0.03em; line-height: 1.1; }
+.kpi-delta { font-size: 0.74rem; color: #94A3B8; margin-top: 6px; }
 
-/* Glass Insight Strip */
-.insight-strip {
-    background: rgba(16, 185, 129, 0.08);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(16, 185, 129, 0.22);
+/* Insight Strip */
+.insight-banner {
+    background: linear-gradient(95deg, rgba(16, 185, 129, 0.16) 0%, rgba(13, 20, 42, 0.64) 50%, rgba(99, 102, 241, 0.18) 100%);
+    backdrop-filter: blur(24px) saturate(185%);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
+    border: 1px solid rgba(148, 163, 184, 0.16);
     border-left: 3px solid #10B981;
     border-radius: 12px;
-    padding: 11px 18px;
-    margin-bottom: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
-    font-size: 0.83rem;
-    color: #E2E8F0;
+    padding: 11px 18px; margin-bottom: 22px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;
+    font-size: 0.81rem; color: #CBD5E1;
 }
-.insight-item b {
-    color: #FFFFFF;
-}
+.insight-banner b { color: #FFFFFF; font-weight: 600; }
+.dot-green { display:inline-block; width:7px; height:7px; border-radius:50%; background:#10B981; margin-right:8px; }
+.dot-amber { display:inline-block; width:7px; height:7px; border-radius:50%; background:#F59E0B; margin-right:8px; }
+.dot-rose  { display:inline-block; width:7px; height:7px; border-radius:50%; background:#F43F5E; margin-right:8px; }
 
-/* Clean Underline Navigation Tabs */
+/* Tabs */
 .stTabs [data-baseweb="tab-list"] {
-    background: transparent;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    gap: 28px;
-    padding: 0;
-    margin-bottom: 20px;
+    background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    gap: 28px; padding: 0; margin-bottom: 22px;
 }
 .stTabs [data-baseweb="tab"] {
-    background: transparent !important;
-    border: none !important;
-    border-bottom: 2px solid transparent !important;
-    border-radius: 0 !important;
-    color: #94A3B8 !important;
-    padding: 10px 4px 12px 4px !important;
-    font-weight: 500;
-    font-size: 0.94rem;
+    background: transparent !important; border: none !important;
+    border-bottom: 2px solid transparent !important; border-radius: 0 !important;
+    color: #94A3B8 !important; padding: 8px 2px 12px 2px !important;
+    font-weight: 500; font-size: 0.9rem;
 }
+.stTabs [data-baseweb="tab"]:hover { color: #FFFFFF !important; }
 .stTabs [aria-selected="true"] {
-    background: transparent !important;
-    color: #F8FAFC !important;
-    font-weight: 700 !important;
-    border-bottom: 2px solid #10B981 !important;
+    background: transparent !important; color: #FFFFFF !important;
+    font-weight: 600 !important; border-bottom: 2px solid #38BDF8 !important;
+}
+.stTabs [data-baseweb="tab-highlight"] { display: none !important; }
+
+/* Native Inputs */
+div[data-baseweb="select"] > div,
+div[data-testid="stNumberInput"] > div > div {
+    background: rgba(8, 12, 28, 0.68) !important;
+    border: 1px solid rgba(148, 163, 184, 0.20) !important;
+    border-radius: 10px !important; color: #FFFFFF !important;
+}
+div[data-baseweb="select"] span,
+div[data-testid="stNumberInput"] input { color: #F8FAFC !important; font-weight: 500 !important; }
+.stSlider label, .stSelectbox label, .stNumberInput label {
+    color: #CBD5E1 !important; font-weight: 500 !important; font-size: 0.82rem !important;
 }
 
-/* Section Headings */
-.section-title {
-    font-size: 1.02rem;
-    font-weight: 700;
-    color: #F8FAFC;
-    margin: 0 0 2px 0;
+/* Section Headers & Panels */
+.glass-surface { border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
+.section-title { font-size: 0.98rem; font-weight: 600; color: #F8FAFC; letter-spacing: -0.01em; margin: 0 0 2px 0; }
+.section-sub { font-size: 0.78rem; color: #94A3B8; margin-bottom: 12px; }
+
+/* Donut Legend */
+.donut-leg-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 12px; border-radius: 11px;
+    background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
 }
-.section-sub {
-    font-size: 0.8rem;
-    color: #94A3B8;
-    margin-bottom: 12px;
+.donut-leg-icon {
+    width: 26px; height: 26px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.74rem; font-weight: 700;
 }
 
-/* Frosted Glass Surface */
-.glass-surface {
-    background: rgba(15, 23, 42, 0.42);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 18px;
-    padding: 18px 20px;
-    margin-bottom: 16px;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-}
+/* Friction & Feedback */
+.friction-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.09); }
+.friction-item:last-child { border-bottom: none; }
+.badge-critical { background: rgba(244, 63, 94, 0.16); color: #FDA4AF; border: 1px solid rgba(244, 63, 94, 0.34); font-size: 0.70rem; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
+.badge-warn { background: rgba(245, 158, 11, 0.16); color: #FCD34D; border: 1px solid rgba(245, 158, 11, 0.34); font-size: 0.70rem; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
 
-/* Friction List */
-.friction-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-.friction-item:last-child {
-    border-bottom: none;
-}
-.badge-critical {
-    background: rgba(244, 63, 94, 0.16);
-    color: #FB7185;
-    border: 1px solid rgba(244, 63, 94, 0.3);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 99px;
-}
-.badge-warn {
-    background: rgba(245, 158, 11, 0.16);
-    color: #FBBF24;
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 3px 10px;
-    border-radius: 99px;
-}
+.fb-col-headers { display: grid; grid-template-columns: 1fr 90px 65px; gap: 12px; padding: 8px 16px; font-size: 0.70rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid rgba(255, 255, 255, 0.14); margin-bottom: 10px; }
+.fb-row { display: grid; grid-template-columns: 1fr 90px 65px; gap: 12px; align-items: center; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
+.fb-user-block { display: flex; align-items: flex-start; gap: 12px; }
+.fb-avatar { width: 32px; height: 32px; min-width: 32px; border-radius: 8px; background: rgba(99, 102, 241, 0.18); border: 1px solid rgba(129, 140, 248, 0.34); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.74rem; color: #C7D2FE; }
+.fb-name { font-size: 0.85rem; font-weight: 600; color: #F8FAFC; margin-bottom: 2px; }
+.fb-msg { font-size: 0.80rem; color: #CBD5E1; line-height: 1.45; margin-bottom: 6px; }
+.fb-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-tag { font-size: 0.67rem; font-weight: 500; color: #CBD5E1; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); padding: 2px 7px; border-radius: 5px; }
+.sentiment-pill { height: 5px; width: 48px; border-radius: 99px; margin: 0 auto; }
+.pill-green  { background: #10B981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.55); }
+.pill-yellow { background: #F59E0B; box-shadow: 0 0 8px rgba(245, 158, 11, 0.55); }
+.pill-red    { background: #F43F5E; box-shadow: 0 0 8px rgba(244, 63, 94, 0.55); }
+.fb-score { text-align: right; font-size: 0.82rem; font-weight: 600; color: #F8FAFC; }
 
-/* Glass Feedback Rows */
-.fb-col-headers {
-    display: grid;
-    grid-template-columns: 1fr 100px 70px;
-    gap: 12px;
-    padding: 8px 14px;
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #94A3B8;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 10px;
-}
-.fb-row {
-    display: grid;
-    grid-template-columns: 1fr 100px 70px;
-    gap: 12px;
-    align-items: center;
-    background: rgba(15, 23, 42, 0.44);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
-    padding: 14px 16px;
-    margin-bottom: 10px;
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
-    transition: all 0.2s ease;
-}
-.fb-row:hover {
-    background: rgba(30, 41, 59, 0.55);
-    border-color: rgba(56, 189, 248, 0.35);
-    transform: translateY(-1px);
-}
-.fb-user-block {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-}
-.fb-avatar {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #10B981, #8B5CF6);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 0.78rem;
-    color: #FFFFFF;
-    box-shadow: 0 0 12px rgba(139, 92, 246, 0.4);
-}
-.fb-name {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: #F8FAFC;
-    margin-bottom: 2px;
-}
-.fb-msg {
-    font-size: 0.82rem;
-    color: #CBD5E1;
-    line-height: 1.4;
-    margin-bottom: 6px;
-}
-.fb-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-.fb-tag {
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: #93C5FD;
-    background: rgba(59, 130, 246, 0.14);
-    border: 1px solid rgba(59, 130, 246, 0.25);
-    padding: 2px 7px;
-    border-radius: 6px;
-}
-.sentiment-pill {
-    height: 7px;
-    width: 62px;
-    border-radius: 99px;
-    margin: 0 auto;
-}
-.pill-green { background: #10B981; box-shadow: 0 0 12px rgba(16, 185, 129, 0.8); }
-.pill-yellow { background: #F59E0B; box-shadow: 0 0 12px rgba(245, 158, 11, 0.8); }
-.pill-red { background: #F43F5E; box-shadow: 0 0 12px rgba(244, 63, 94, 0.8); }
-.fb-score {
-    text-align: right;
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #F8FAFC;
-}
-
-/* Progress Bars */
 .issue-row { margin-bottom: 12px; }
-.issue-label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78rem;
-    color: #E2E8F0;
-    margin-bottom: 5px;
-}
-.issue-bar-bg {
-    height: 6px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 99px;
-    overflow: hidden;
-}
-.issue-bar-fill {
-    height: 100%;
-    border-radius: 99px;
-    background: linear-gradient(90deg, #10B981, #8B5CF6);
-}
+.issue-label { display: flex; justify-content: space-between; font-size: 0.77rem; color: #E2E8F0; margin-bottom: 5px; }
+.issue-bar-bg { height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; }
+.issue-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #10B981, #38BDF8, #818CF8); }
 
-/* Exit Load Simulator Glass Hero Result */
-.sim-hero-result {
-    background: rgba(15, 23, 42, 0.48);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 18px;
-    padding: 22px 24px;
-    margin-bottom: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.09);
-}
-.sim-primary-label {
-    font-size: 0.74rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #94A3B8;
-}
-.sim-primary-val {
-    font-size: 2.5rem;
-    font-weight: 800;
-    line-height: 1.1;
-    margin: 6px 0 14px 0;
-}
-.sim-sub-row {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    padding-top: 14px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.sim-sub-label {
-    font-size: 0.72rem;
-    color: #94A3B8;
-    text-transform: uppercase;
-}
-.sim-sub-val {
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #F8FAFC;
-    margin-top: 2px;
-}
-.scenario-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 8px;
-}
-.scenario-table th {
-    text-align: left;
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #94A3B8;
-    padding: 8px 6px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-.scenario-table td {
-    padding: 10px 6px;
-    font-size: 0.85rem;
-    color: #E2E8F0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-.scenario-table tr.active-row td {
-    color: #10B981;
-    font-weight: 700;
-}
-.sim-disclaimer {
-    font-size: 0.74rem;
-    color: #94A3B8;
-    margin-top: 12px;
-    line-height: 1.45;
-}
+/* --- FEE EXPLAINER TAB STYLES --- */
+.xl-card { border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
+.st-key-xl_inputs { border-radius: 16px !important; padding: 20px 22px 12px 22px !important; margin-bottom: 16px; }
+.xl-head { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; padding: 18px 22px; margin-bottom: 16px; }
+.xl-title { font-size: 1.28rem; font-weight: 700; color: #F8FAFC; letter-spacing: -0.02em; }
+.xl-subtitle { font-size: 0.82rem; color: #CBD5E1; margin-top: 3px; max-width: 680px; line-height: 1.45; }
+.xl-live { display:inline-flex; align-items:center; gap:8px; font-size:0.73rem; font-weight:600; color:#6EE7B7; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(52, 211, 153, 0.32); padding: 6px 12px; border-radius: 99px; }
+.xl-dot { width:7px; height:7px; border-radius:50%; background:#10B981; }
+
+.fe-box { border-radius: 14px; padding: 16px 18px; height: 100%; margin-bottom: 16px; }
+.fe-kicker { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #34D399; margin-bottom: 6px; }
+.fe-kicker.amber { color: #FBBF75; }
+.fe-kicker.cyan { color: #38BDF8; }
+.fe-heading { font-size: 0.92rem; font-weight: 600; color: #F8FAFC; margin-bottom: 6px; }
+.fe-copy { font-size: 0.78rem; color: #CBD5E1; line-height: 1.5; }
+.fe-list { margin: 8px 0 0 0; padding-left: 16px; font-size: 0.77rem; color: #E2E8F0; line-height: 1.55; }
+.fe-list li { margin-bottom: 4px; }
+
+.xl-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.xl-eyebrow { font-size: 0.76rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em; }
+.xl-hero-val { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin: 8px 0 6px 0; }
+.xl-hero-note { font-size: 0.80rem; color: #CBD5E1; line-height: 1.45; }
+.xl-amber { color: #FBBF75; } .xl-emerald { color: #34D399; } .xl-cyan { color: #38BDF8; }
+.xl-badge { font-size: 0.70rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
+.xl-badge.amber { color:#FBBF75; background: rgba(251,191,117,.12); border-color: rgba(251,191,117,.32); }
+.xl-badge.emerald { color:#34D399; background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.32); }
+.xl-metrics { display:grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.12); }
+.xl-m-label { font-size: 0.71rem; color: #94A3B8; }
+.xl-m-val { font-size: 1.02rem; font-weight: 600; color: #F8FAFC; margin-top: 2px; }
+
+.xl-cmp-h, .xl-cmp-r { display:grid; grid-template-columns: 1.4fr 1fr 1fr; gap:12px; align-items:center; }
+.xl-cmp-h { font-size:0.71rem; color:#94A3B8; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 12px 8px 12px; border-bottom: 1px solid rgba(255,255,255,.10); margin-bottom: 6px; }
+.xl-cmp-r { padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; font-size:0.83rem; color:#F8FAFC; margin-bottom: 4px; }
+.xl-cmp-r.thr { background: rgba(52,211,153,.10); border-color: rgba(52,211,153,.32); }
+.xl-cmp-r.cur { background: rgba(56,189,248,.10); border-color: rgba(56,189,248,.34); }
+.xl-tag { display:inline-block; font-size:0.65rem; font-weight:600; padding:2px 7px; border-radius:5px; margin-left: 6px; }
+.xl-tag.thr { color:#34D399; background: rgba(52,211,153,.16); }
+.xl-tag.cur { color:#38BDF8; background: rgba(56,189,248,.16); }
+.xl-ins { border-left: 3px solid #34D399 !important; }
+.xl-ins.warn { border-left-color: #FBBF75 !important; }
+.xl-ins-title { font-size: 1.0rem; font-weight: 600; color:#F8FAFC; margin: 6px 0 8px 0; }
+.xl-ins-body { font-size: 0.82rem; color:#CBD5E1; line-height: 1.55; }
+.xl-prov { margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.10); font-size: 0.72rem; color: #94A3B8; line-height: 1.5; }
 </style>
 """, unsafe_allow_html=True)
+
+TOOLTIP_STYLE = dict(
+    bgcolor="rgba(6, 9, 24, 0.96)",
+    bordercolor="rgba(129, 140, 248, 0.42)",
+    font=dict(family="Inter", size=12, color="#F8FAFC")
+)
+
+PRESETS = {
+    "Equity Mutual Fund (1% < 365d)": (1.0, 365),
+    "Debt / Liquid Fund (0.5% < 7d)": (0.5, 7),
+    "Custom Rule": None,
+}
+
+
+def inr(value: float, decimals: int = 0) -> str:
+    s = f"{abs(value):.{decimals}f}"
+    whole, _, frac = s.partition(".")
+    if len(whole) > 3:
+        head, tail, groups = whole[:-3], whole[-3:], []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            groups.insert(0, head)
+        whole = ",".join(groups + [tail])
+    return "₹" + whole + (("." + frac) if frac else "")
+
+
+def exit_load_fee(amount: float, rate_pct: float, cutoff: int, holding_days: int) -> float:
+    return amount * (rate_pct / 100.0) if holding_days < cutoff else 0.0
+
+
+def render_fee_explainer_tab(fee_mentions_count: int = 0) -> None:
+    # 1. Banner
+    render_html(f"""
+    <div class="xl-card xl-head">
+        <div>
+            <div class="xl-title">Fee Explainer &amp; Exit Load Simulator</div>
+            <div class="xl-subtitle">Understand why exit loads surprise investors in Play Store reviews, visualize the fee cutoff cliff, and simulate your net payout before redeeming.</div>
+        </div>
+        <div class="xl-live"><span class="xl-dot"></span>{fee_mentions_count} fee/exit reviews flagged</div>
+    </div>
+    """)
+
+    # 2. Three distinct glass explainer cards using native Streamlit columns
+    e1, e2, e3 = st.columns(3, gap="medium")
+    with e1:
+        render_html("""
+        <div class="fe-box">
+            <div class="fe-kicker amber">Why It Surprises Users</div>
+            <div class="fe-heading">Scheme-specific &amp; cliff-based</div>
+            <div class="fe-copy">Exit load is set by the <b>AMC / scheme</b>, not the broker, and applies in full until the cutoff day.</div>
+            <ul class="fe-list">
+                <li><b>No tapering:</b> Redeeming 1 day early still triggers the full rate.</li>
+                <li><b>SIP tranches:</b> Each monthly SIP has its own holding clock.</li>
+            </ul>
+        </div>
+        """)
+    with e2:
+        render_html("""
+        <div class="fe-box">
+            <div class="fe-kicker">How The Math Works</div>
+            <div class="fe-heading">Deducted from redemption value</div>
+            <div class="fe-copy">Within the exit load window, the load % is deducted directly from your redeemed amount.</div>
+            <ul class="fe-list">
+                <li><b>Formula:</b> <code>Exit Load = Amount × Rate%</code></li>
+                <li><b>Taxes separate:</b> STCG / LTCG tax is calculated separately.</li>
+            </ul>
+        </div>
+        """)
+    with e3:
+        render_html("""
+        <div class="fe-box">
+            <div class="fe-kicker cyan">Before You Redeem</div>
+            <div class="fe-heading">3-step pre-redemption check</div>
+            <div class="fe-copy">Check these three items in-app to avoid unexpected deductions:</div>
+            <ul class="fe-list">
+                <li><b>Scheme rules:</b> Verify exit load days &amp; rate in fund details.</li>
+                <li><b>FIFO unit age:</b> Check which SIP installments are being sold.</li>
+                <li><b>Simulate below:</b> Compare redeeming today vs. waiting.</li>
+            </ul>
+        </div>
+        """)
+
+    # 3. Interactive Simulator (Left) + Result & Chart (Right)
+    left, right = st.columns([1, 1.35], gap="large")
+
+    with left:
+        with st.container(border=True, key="xl_inputs"):
+            render_html('<div class="section-title">Interactive Exit Load Simulator</div><div class="section-sub">Adjust fund rule, amount, and holding days.</div>')
+            fund_type = st.selectbox("Fund Category", list(PRESETS.keys()))
+            is_custom = PRESETS[fund_type] is None
+            preset_rate, preset_days = PRESETS[fund_type] or (1.0, 365)
+
+            c1, c2 = st.columns(2)
+            with c1:
+                exit_rate = st.number_input(
+                    "Exit Load Rate (%)", min_value=0.0, max_value=3.0,
+                    value=float(preset_rate), step=0.25, format="%.2f",
+                    disabled=not is_custom, key=f"xl_rate_{fund_type}",
+                )
+            with c2:
+                cutoff_days = st.number_input(
+                    "Exit Load Period (Days)", min_value=7, max_value=730,
+                    value=int(preset_days), step=1,
+                    disabled=not is_custom, key=f"xl_cut_{fund_type}",
+                )
+
+            inv = st.number_input("Redemption Amount (₹)", min_value=1000, max_value=10000000, value=50000, step=1000)
+            max_slider = max(365, cutoff_days + 30)
+            days = st.slider("Holding Period (Days)", 1, max_slider, min(90, max_slider))
+
+    cutoff = int(cutoff_days)
+    eff_cutoff = cutoff if exit_rate > 0 else 0
+    fee = exit_load_fee(inv, exit_rate, eff_cutoff, days)
+    net = inv - fee
+    applies = fee > 0
+    days_left = max(0, eff_cutoff - days)
+    rate_txt = f"{exit_rate:g}%"
+    purchase = date.today() - timedelta(days=days)
+    free_date = purchase + timedelta(days=eff_cutoff)
+    fmt = lambda d: d.strftime("%d %b %Y")
+
+    with right:
+        if applies:
+            badge, badge_cls, val_cls = "Exit load applies", "amber", "xl-amber"
+            note = f"{rate_txt} of {inr(inv)} charged because day {days} is before the day {cutoff} cutoff."
+        else:
+            badge, badge_cls, val_cls = "Fee-free", "emerald", "xl-emerald"
+            note = f"Day {days} has reached the day {cutoff} threshold — no exit load applies."
+
+        render_html(f"""
+        <div class="xl-card">
+            <div class="xl-row"><span class="xl-eyebrow">Estimated Exit Load</span><span class="xl-badge {badge_cls}">{badge}</span></div>
+            <div class="xl-hero-val {val_cls}">{inr(fee, 2)}</div>
+            <div class="xl-hero-note">{note}</div>
+            <div class="xl-metrics">
+                <div><div class="xl-m-label">Net Payout</div><div class="xl-m-val xl-emerald">{inr(net)}</div></div>
+                <div><div class="xl-m-label">Fee-Free Date</div><div class="xl-m-val xl-cyan">{fmt(free_date)}</div></div>
+                <div><div class="xl-m-label">Days Remaining</div><div class="xl-m-val">{days_left} days</div></div>
+            </div>
+        </div>
+        """)
+
+        # Visual Exit Load Cliff Chart
+        x_days = sorted(list({1, max(1, eff_cutoff - 1), eff_cutoff, max_slider, days}))
+        y_fees = [exit_load_fee(inv, exit_rate, eff_cutoff, d) for d in x_days]
+
+        fig_cliff = go.Figure()
+        fig_cliff.add_trace(go.Scatter(
+            x=x_days, y=y_fees, mode="lines", name="Exit Load (₹)",
+            line=dict(color="#F59E0B", width=2.8, shape="hv"),
+            fill="tozeroy", fillcolor="rgba(245, 158, 11, 0.14)",
+            hovertemplate="Day %{x}<br>Exit Load: ₹%{y:,.0f}<extra></extra>"
+        ))
+        fig_cliff.add_trace(go.Scatter(
+            x=[days], y=[fee], mode="markers+text", name="Your Holding Period",
+            marker=dict(size=11, color="#38BDF8", line=dict(color="#FFFFFF", width=2)),
+            text=[f"Day {days}"], textposition="top center",
+            textfont=dict(color="#38BDF8", size=11, family="Inter"),
+            hovertemplate="<b>Selected: Day %{x}</b><br>Fee: ₹%{y:,.0f}<extra></extra>"
+        ))
+        fig_cliff.update_layout(
+            title=dict(text="Exit Load Cliff Curve (₹ vs. Holding Days)", font=dict(size=13, color="#F8FAFC", family="Inter"), x=0.02),
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#94A3B8", family="Inter", size=11),
+            hoverlabel=TOOLTIP_STYLE,
+            margin=dict(l=12, r=12, t=36, b=12), height=220,
+            showlegend=False,
+            xaxis=dict(title="Holding Days", showgrid=False, tickfont=dict(color="#CBD5E1")),
+            yaxis=dict(showgrid=True, gridcolor="rgba(255, 255, 255, 0.08)", tickprefix="₹", tickfont=dict(color="#94A3B8")),
+        )
+        st.plotly_chart(fig_cliff, use_container_width=True, config=PLOTLY_CONFIG)
+
+    # 4. Comparison Table + Smart Insight
+    cmp_col, ins_col = st.columns([1.4, 1], gap="large")
+
+    with cmp_col:
+        base = [30, 90, 180, 365] if cutoff >= 30 else [1, 3, 7, 30]
+        points = sorted({d for d in base + [days, eff_cutoff] if d >= 1})
+        rows = ""
+        for d in points:
+            f = exit_load_fee(inv, exit_rate, eff_cutoff, d)
+            tags = ""
+            cls = "xl-cmp-r"
+            if eff_cutoff > 0 and d == eff_cutoff:
+                cls += " thr"
+                tags += '<span class="xl-tag thr">Fee-free cutoff</span>'
+            if d == days:
+                cls += " cur"
+                tags += '<span class="xl-tag cur">Selected</span>'
+            rows += f'<div class="{cls}"><div><b>{d} days</b>{tags}</div><div class="{"xl-amber" if f > 0 else "xl-emerald"}">{inr(f)}</div><div>{inr(inv - f)}</div></div>'
+
+        render_html(f"""
+        <div class="xl-card">
+            <div class="section-title">Compare Holding Periods</div>
+            <div class="section-sub">Exit load stays flat until day {eff_cutoff}, then drops to ₹0.</div>
+            <div class="xl-cmp-h"><div>Holding Period</div><div>Exit Load</div><div>Net Payout</div></div>
+            {rows}
+        </div>
+        """)
+
+    with ins_col:
+        if applies:
+            warn, title = " warn", f"Wait {days_left} more days to save {inr(fee)}"
+            body = f"Redeeming on day {eff_cutoff} ({fmt(free_date)}) instead of today increases your net payout from <b>{inr(net)}</b> to <b>{inr(inv)}</b>. Balance this against market NAV movement and your cash needs."
+        else:
+            warn, title = "", "You're clear of the exit load"
+            body = f"Your holding period has passed the {eff_cutoff}-day window, so redeeming now costs <b>₹0</b> and pays out the full <b>{inr(inv)}</b>."
+
+        render_html(f"""
+        <div class="xl-card xl-ins{warn}">
+            <div class="xl-eyebrow">Smart Redemption Insight</div>
+            <div class="xl-ins-title">{title}</div>
+            <div class="xl-ins-body">{body}</div>
+            <div class="xl-prov">Illustrative calculation using a {rate_txt} exit load before {cutoff} days. Actual rules vary by mutual fund scheme — verify in the scheme document before redeeming.</div>
+        </div>
+        """)
+
 
 # --- DATA LOADING ---
 @st.cache_data
@@ -417,14 +518,9 @@ def load_reviews():
             elif low in ["username", "user", "author", "name"]:
                 col_map[col] = "user"
         df = df.rename(columns=col_map)
-
-        if "rating" not in df.columns:
-            df["rating"] = 5
-        if "review_text" not in df.columns:
-            df["review_text"] = "No review text available."
-        if "user" not in df.columns:
-            df["user"] = "Play Store User"
-
+        if "rating" not in df.columns: df["rating"] = 5
+        if "review_text" not in df.columns: df["review_text"] = "No review text available."
+        if "user" not in df.columns: df["user"] = "Play Store User"
         df["rating"] = pd.to_numeric(df["rating"], errors="coerce").fillna(5).astype(int)
         df["review_text"] = df["review_text"].fillna("").astype(str)
         return df, True
@@ -442,9 +538,10 @@ def load_reviews():
         })
         return sample_data, False
 
+
 df, file_found = load_reviews()
 
-# --- CORE METRICS & DYNAMIC TOPIC DETECTION ---
+# --- CORE METRICS ---
 total_reviews = len(df)
 avg_rating = df["rating"].mean() if total_reviews > 0 else 0
 pos_count = int((df["rating"] >= 4).sum())
@@ -461,241 +558,254 @@ withdrawal_mentions = int(low_reviews.str.contains("withdraw|redeem|bank|money|d
 support_mentions = int(low_reviews.str.contains("support|customer|reply|help|call", na=False).sum())
 app_bug_mentions = int(low_reviews.str.contains("bug|crash|slow|login|error|glitch", na=False).sum())
 
-# --- GLASS HEADER ---
-st.markdown(f"""
+# --- HEADER ---
+render_html(f"""
 <div class="hero-header">
-    <div class="hero-badge">⚡ Product Intelligence Dashboard</div>
-    <div class="hero-title">Groww Review Pulse & Fee Inspector</div>
-    <div class="hero-sub">
-        Analyzing {total_reviews:,} Play Store reviews &bull; Mutual Fund continuity &amp; exit load transparency
+    <div class="hero-left">
+        <div class="hero-icon">{ICON_PULSE}</div>
+        <div>
+            <div class="hero-title">Groww Review Pulse &amp; Fee Inspector</div>
+            <div class="hero-sub">Play Store sentiment telemetry &bull; Mutual Fund continuity &amp; exit load transparency</div>
+        </div>
     </div>
+    <div class="hero-badge">{total_reviews:,} Verified Reviews</div>
 </div>
-""", unsafe_allow_html=True)
+""")
 
-# --- CONNECTED GLASS 4-METRIC KPI STRIP ---
-st.markdown(f"""
-<div class="kpi-strip">
-    <div class="kpi-cell">
-        <div class="kpi-label">Total Reviews</div>
-        <div class="kpi-value">{total_reviews:,}</div>
-        <div class="kpi-delta">Verified Play Store data</div>
-    </div>
-    <div class="kpi-cell">
-        <div class="kpi-label">Average Rating</div>
-        <div class="kpi-value">{avg_rating:.2f} ★</div>
-        <div class="kpi-delta">Out of 5.00 stars</div>
-    </div>
-    <div class="kpi-cell">
-        <div class="kpi-label">Positive Sentiment</div>
-        <div class="kpi-value" style="color:#10B981;">{pos_pct:.1f}%</div>
-        <div class="kpi-delta">{pos_count:,} reviews (4–5 ★)</div>
-    </div>
-    <div class="kpi-cell">
-        <div class="kpi-label">Negative Sentiment</div>
-        <div class="kpi-value" style="color:#F43F5E;">{neg_pct:.1f}%</div>
-        <div class="kpi-delta">{neg_count:,} reviews (1–2 ★)</div>
-    </div>
+# --- 4 KPI CARDS ---
+k1, k2, k3, k4 = st.columns(4, gap="medium")
+with k1:
+    render_html(f'<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Total Reviews</span>{ICON_MSG}</div><div class="kpi-value">{total_reviews:,}</div><div class="kpi-delta">Play Store dataset</div></div>')
+with k2:
+    render_html(f'<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Average Rating</span>{ICON_STAR}</div><div class="kpi-value">{avg_rating:.2f} <span style="font-size:1rem;color:#94A3B8;font-weight:500;">/ 5.0</span></div><div class="kpi-delta">Weighted mean score</div></div>')
+with k3:
+    render_html(f'<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Positive Sentiment</span>{ICON_UP}</div><div class="kpi-value" style="color:#10B981;">{pos_pct:.1f}%</div><div class="kpi-delta">{pos_count:,} reviews (4–5 stars)</div></div>')
+with k4:
+    render_html(f'<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">Negative Sentiment</span>{ICON_DOWN}</div><div class="kpi-value" style="color:#FB7185;">{neg_pct:.1f}%</div><div class="kpi-delta">{neg_count:,} reviews (1–2 stars)</div></div>')
+
+# --- INSIGHT STRIP ---
+render_html(f"""
+<div class="insight-banner">
+    <div><span class="dot-green"></span>User satisfaction stands at <b>{pos_pct:.1f}%</b> ({avg_rating:.2f} avg)</div>
+    <div><span class="dot-amber"></span>Exit load &amp; fee transparency flagged in <b>{exit_load_mentions}</b> low-rated reviews</div>
+    <div><span class="dot-rose"></span>Withdrawal &amp; redemption friction detected in <b>{withdrawal_mentions}</b> reviews</div>
 </div>
-""", unsafe_allow_html=True)
+""")
 
-# --- DYNAMIC FINANCIAL INSIGHT SUMMARY ---
-st.markdown(f"""
-<div class="insight-strip">
-    <div class="insight-item">&bull; Overall user satisfaction is <b>{pos_pct:.1f}%</b> ({avg_rating:.2f}★ avg).</div>
-    <div class="insight-item">&bull; Exit load &amp; fee transparency appeared in <b>{exit_load_mentions}</b> low-rated reviews.</div>
-    <div class="insight-item">&bull; Withdrawal &amp; redemption friction flagged in <b>{withdrawal_mentions}</b> reviews.</div>
-</div>
-""", unsafe_allow_html=True)
-
-# --- UNDERLINE NAVIGATION TABS ---
-tab1, tab2, tab3 = st.tabs(["Analytics Overview", "User Feedback", "Exit Load Intelligence"])
+# --- NAVIGATION TABS ---
+tab1, tab2, tab3 = st.tabs(["Analytics Overview", "User Feedback", "Fee Explainer"])
 
 # ==========================================
 # TAB 1: ANALYTICS OVERVIEW
 # ==========================================
 with tab1:
-    col_left, col_right = st.columns([1.45, 1])
+    col_left, col_right = st.columns([1.45, 1], gap="large")
 
     with col_left:
-        st.markdown('<div class="section-title">Rating Distribution Curve</div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-sub">Volume trend across 1★ to 5★ ratings</div>', unsafe_allow_html=True)
+        render_html('<div class="section-title">Rating Distribution Curve</div><div class="section-sub">Smooth volume curve across 1-star to 5-star ratings</div>')
 
         rating_counts = df["rating"].value_counts().reindex([1, 2, 3, 4, 5], fill_value=0)
-        x_labels = [f"{r} ★" for r in rating_counts.index]
+        x_labels = [f"{r} Star" for r in rating_counts.index]
         y_vals = rating_counts.values
         y_baseline = (y_vals * 0.65).round(1)
 
         fig_wave = go.Figure()
         fig_wave.add_trace(go.Scatter(
-            x=x_labels,
-            y=y_vals,
-            mode="lines+markers",
-            name="Actual Volume",
-            line=dict(color="#10B981", width=2.8, shape="spline"),
-            marker=dict(size=7, color="#34D399"),
-            fill="tozeroy",
-            fillcolor="rgba(16, 185, 129, 0.16)",
-            hovertemplate="<b>%{x}</b><br>Reviews: %{y}<extra></extra>"
+            x=x_labels, y=y_vals, mode="lines+markers", name="Actual Volume",
+            line=dict(color="#10B981", width=2.8, shape="spline", smoothing=1.1),
+            marker=dict(size=7, color="#10B981", line=dict(color="#060918", width=1.5)),
+            fill="tozeroy", fillcolor="rgba(16, 185, 129, 0.16)",
+            hovertemplate="<b>%{x}</b><br>Reviews: %{y:,}<extra></extra>"
         ))
         fig_wave.add_trace(go.Scatter(
-            x=x_labels,
-            y=y_baseline,
-            mode="lines",
-            name="Engagement Index",
-            line=dict(color="#8B5CF6", width=2.2, shape="spline", dash="dot"),
+            x=x_labels, y=y_baseline, mode="lines+markers", name="Engagement Index",
+            line=dict(color="#6366F1", width=2.3, shape="spline", smoothing=1.1),
+            marker=dict(size=5, color="#818CF8"),
+            fill="tozeroy", fillcolor="rgba(99, 102, 241, 0.10)",
             hovertemplate="<b>%{x}</b><br>Index: %{y}<extra></extra>"
         ))
         fig_wave.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#CBD5E1", family="Inter"),
-            margin=dict(l=10, r=10, t=10, b=10),
-            height=290,
-            legend=dict(orientation="h", yanchor="top", y=1.12, xanchor="right", x=1),
-            xaxis=dict(showgrid=False, zeroline=False),
-            yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", zeroline=False),
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            font=dict(color="#CBD5E1", family="Inter", size=11),
+            hoverlabel=TOOLTIP_STYLE,
+            margin=dict(l=12, r=12, t=28, b=12), height=295,
+            legend=dict(orientation="h", yanchor="top", y=1.14, xanchor="right", x=1, font=dict(size=11, color="#CBD5E1")),
+            xaxis=dict(showgrid=False, zeroline=False, tickfont=dict(color="#CBD5E1")),
+            yaxis=dict(showgrid=True, gridcolor="rgba(255, 255, 255, 0.08)", zeroline=False, tickfont=dict(color="#94A3B8")),
         )
-        st.plotly_chart(fig_wave, use_container_width=True)
+        st.plotly_chart(fig_wave, use_container_width=True, config=PLOTLY_CONFIG)
 
     with col_right:
-        st.markdown('<div class="section-title">Sentiment Breakdown</div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-sub">Positive vs Neutral vs Negative share</div>', unsafe_allow_html=True)
+        render_html('<div class="section-title">Sentiment Breakdown</div><div class="section-sub">Distribution of sentiment by rating tier</div>')
 
-        fig_donut = go.Figure(data=[go.Pie(
-            labels=["Positive (4-5★)", "Neutral (3★)", "Negative (1-2★)"],
-            values=[pos_count, neu_count, neg_count],
-            hole=0.72,
-            marker=dict(
-                colors=["#10B981", "#F59E0B", "#F43F5E"],
-                line=dict(color="#060A14", width=2)
-            ),
-            textinfo="percent",
-            hovertemplate="<b>%{label}</b><br>Count: %{value} (%{percent})<extra></extra>"
-        )])
-        fig_donut.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#F8FAFC", family="Inter"),
-            margin=dict(l=10, r=10, t=10, b=10),
-            height=290,
-            showlegend=True,
-            legend=dict(orientation="h", yanchor="bottom", y=-0.12, xanchor="center", x=0.5),
-            annotations=[dict(
-                text=f"<b>{total_reviews}</b><br><span style='font-size:11px;color:#94A3B8'>Total</span>",
-                x=0.5, y=0.5, font_size=20, showarrow=False, font_color="#F8FAFC"
-            )]
-        )
-        st.plotly_chart(fig_donut, use_container_width=True)
+        neu_pct = (neu_count / total_reviews) * 100 if total_reviews > 0 else 0
+        r, stroke_w = 64, 34
+        circ = 2 * math.pi * r
+        gap = 3.5
 
-    st.markdown("<hr style='border-color:rgba(255,255,255,0.07); margin:16px 0;'>", unsafe_allow_html=True)
+        pos_len = max(0, (pos_pct / 100) * circ - gap)
+        neu_len = max(0, (neu_pct / 100) * circ - gap)
+        neg_len = max(0, (neg_pct / 100) * circ - gap)
 
-    col_fric, col_gauge = st.columns([1.45, 1])
+        pos_off = 0
+        neu_off = -(pos_len + gap)
+        neg_off = -(pos_len + neu_len + 2 * gap)
 
+        def _arc_label(start_pct, span_pct, text_val):
+            if span_pct < 6:
+                return ""
+            mid_deg = -90 + (start_pct + span_pct / 2.0) * 3.6
+            rad = math.radians(mid_deg)
+            lx = 105 + r * math.cos(rad)
+            ly = 105 + r * math.sin(rad) + 4
+            return f'<text x="{lx:.1f}" y="{ly:.1f}" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700" font-family="Inter">{text_val:.1f}%</text>'
+
+        render_html(f"""
+        <div class="glass-surface" style="height:315px; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px;">
+            <div style="flex:0 0 198px; display:flex; justify-content:center; align-items:center;">
+                <svg width="198" height="198" viewBox="0 0 210 210">
+                    <defs>
+                        <filter id="neonGlow" x="-25%" y="-25%" width="150%" height="150%">
+                            <feGaussianBlur stdDeviation="3.2" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    <circle cx="105" cy="105" r="{r}" fill="none" stroke="rgba(255, 255, 255, 0.06)" stroke-width="{stroke_w}"/>
+                    <g filter="url(#neonGlow)">
+                        <circle cx="105" cy="105" r="{r}" fill="none" stroke="#10B981" stroke-width="{stroke_w}" stroke-dasharray="{pos_len:.1f} {circ:.1f}" stroke-dashoffset="{pos_off:.1f}" transform="rotate(-90 105 105)"/>
+                        <circle cx="105" cy="105" r="{r}" fill="none" stroke="#6366F1" stroke-width="{stroke_w}" stroke-dasharray="{neu_len:.1f} {circ:.1f}" stroke-dashoffset="{neu_off:.1f}" transform="rotate(-90 105 105)"/>
+                        <circle cx="105" cy="105" r="{r}" fill="none" stroke="#F59E0B" stroke-width="{stroke_w}" stroke-dasharray="{neg_len:.1f} {circ:.1f}" stroke-dashoffset="{neg_off:.1f}" transform="rotate(-90 105 105)"/>
+                    </g>
+                    {_arc_label(0, pos_pct, pos_pct)}
+                    {_arc_label(pos_pct, neu_pct, neu_pct)}
+                    {_arc_label(pos_pct + neu_pct, neg_pct, neg_pct)}
+                    <circle cx="105" cy="105" r="44" fill="#070B1E" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+                    <text x="105" y="102" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Inter">{total_reviews:,}</text>
+                    <text x="105" y="118" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="500" font-family="Inter">Total Reviews</text>
+                </svg>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:11px;">
+                <div class="donut-leg-row">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="donut-leg-icon" style="background:rgba(16,185,129,0.16); border:1px solid rgba(16,185,129,0.38); color:#34D399;">★</div>
+                        <span style="font-size:0.81rem; color:#F8FAFC; font-weight:500;">Positive (4–5★)</span>
+                    </div>
+                    <span style="font-size:0.80rem; font-weight:700; color:#34D399;">{pos_count:,} <span style="color:#94A3B8; font-weight:500;">({pos_pct:.1f}%)</span></span>
+                </div>
+                <div class="donut-leg-row">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="donut-leg-icon" style="background:rgba(99,102,241,0.18); border:1px solid rgba(99,102,241,0.40); color:#A5B4FC;">~</div>
+                        <span style="font-size:0.81rem; color:#F8FAFC; font-weight:500;">Neutral (3★)</span>
+                    </div>
+                    <span style="font-size:0.80rem; font-weight:700; color:#A5B4FC;">{neu_count:,} <span style="color:#94A3B8; font-weight:500;">({neu_pct:.1f}%)</span></span>
+                </div>
+                <div class="donut-leg-row">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div class="donut-leg-icon" style="background:rgba(245,158,11,0.16); border:1px solid rgba(245,158,11,0.38); color:#FBBF24;">!</div>
+                        <span style="font-size:0.81rem; color:#F8FAFC; font-weight:500;">Negative (1–2★)</span>
+                    </div>
+                    <span style="font-size:0.80rem; font-weight:700; color:#FBBF24;">{neg_count:,} <span style="color:#94A3B8; font-weight:500;">({neg_pct:.1f}%)</span></span>
+                </div>
+            </div>
+        </div>
+        """)
+
+    render_html("<div style='height:18px;'></div>")
+
+    col_fric, col_gauge = st.columns([1.45, 1], gap="large")
     with col_fric:
-        st.markdown('<div class="section-title">Top User Friction & Critical Issues</div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-sub">Pain points detected from negative & neutral reviews</div>', unsafe_allow_html=True)
-
+        render_html('<div class="section-title">Top User Friction &amp; Critical Issues</div><div class="section-sub">Pain points extracted from negative &amp; neutral reviews</div>')
         friction_rows = [
             ("Exit Load & Hidden Charges", exit_load_mentions, "Critical", "badge-critical"),
             ("Withdrawal & Redemption Delay", withdrawal_mentions, "Critical", "badge-critical"),
             ("Customer Support Response", support_mentions, "Warning", "badge-warn"),
             ("App Lag, Login & Glitches", app_bug_mentions, "Warning", "badge-warn"),
         ]
-
         items_html = "".join([
-            f'<div class="friction-item"><div><div style="font-size:0.9rem;font-weight:600;color:#F8FAFC;">{label}</div><div style="font-size:0.78rem;color:#94A3B8;">Mentioned in {count} low-rating reviews</div></div><span class="{badge_cls}">{severity}</span></div>'
+            f'<div class="friction-item"><div><div style="font-size:0.88rem;font-weight:600;color:#F8FAFC;">{label}</div><div style="font-size:0.76rem;color:#94A3B8;">Mentioned in {count} low-rating reviews</div></div><span class="{badge_cls}">{severity}</span></div>'
             for label, count, severity, badge_cls in friction_rows
         ])
-        st.markdown(f'<div class="glass-surface">{items_html}</div>', unsafe_allow_html=True)
+        render_html(f'<div class="glass-surface">{items_html}</div>')
 
     with col_gauge:
-        st.markdown('<div class="section-title">Overall Pulse Health</div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-sub">Customer satisfaction score (4★ & 5★ rate)</div>', unsafe_allow_html=True)
+        render_html('<div class="section-title">Overall Pulse Health</div><div class="section-sub">Customer satisfaction score (4–5 star rate)</div>')
+        cx, cy, gr = 140, 124, 90
+        start_deg, sweep_deg = 160, 220
+        val_ratio = max(0.0, min(1.0, pos_pct / 100.0))
+        end_deg = start_deg + sweep_deg * val_ratio
 
-        fig_gauge = go.Figure(go.Indicator(
-            mode="gauge+number",
-            value=round(pos_pct, 1),
-            number={"suffix": "%", "font": {"size": 34, "color": "#F8FAFC"}},
-            gauge={
-                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#475569"},
-                "bar": {"color": "#10B981"},
-                "bgcolor": "rgba(0,0,0,0)",
-                "borderwidth": 0,
-                "steps": [{"range": [0, 100], "color": "rgba(16, 185, 129, 0.12)"}],
-            }
-        ))
-        fig_gauge.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            height=240,
-            margin=dict(l=20, r=20, t=20, b=10)
-        )
-        st.plotly_chart(fig_gauge, use_container_width=True)
+        def polar(deg):
+            rad = math.radians(deg)
+            return cx + gr * math.cos(rad), cy + gr * math.sin(rad)
+
+        sx, sy = polar(start_deg)
+        tx, ty = polar(start_deg + sweep_deg)
+        ex, ey = polar(end_deg)
+        bg_path = f"M {sx:.1f} {sy:.1f} A {gr} {gr} 0 1 1 {tx:.1f} {ty:.1f}"
+        val_path = f"M {sx:.1f} {sy:.1f} A {gr} {gr} 0 {1 if (sweep_deg * val_ratio) > 180 else 0} 1 {ex:.1f} {ey:.1f}"
+        health_text = "Very Healthy" if pos_pct >= 80 else ("Moderate" if pos_pct >= 60 else "Needs Attention")
+        arc_color = "#10B981" if pos_pct >= 80 else ("#F59E0B" if pos_pct >= 60 else "#F43F5E")
+
+        render_html(f"""
+        <div class="glass-surface" style="height:260px; display:flex; align-items:center; justify-content:center;">
+            <svg width="280" height="205" viewBox="0 0 280 205">
+                <defs>
+                    <linearGradient id="pulseGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#10B981"/>
+                        <stop offset="50%" stop-color="#38BDF8"/>
+                        <stop offset="100%" stop-color="#6366F1"/>
+                    </linearGradient>
+                </defs>
+                <path d="{bg_path}" fill="none" stroke="rgba(255, 255, 255, 0.12)" stroke-width="10" stroke-linecap="round"/>
+                <path d="{val_path}" fill="none" stroke="url(#pulseGrad)" stroke-width="10" stroke-linecap="round"/>
+                <circle cx="{ex:.1f}" cy="{ey:.1f}" r="6.5" fill="#6366F1" stroke="#FFFFFF" stroke-width="2"/>
+                <text x="{cx}" y="{cy - 4}" text-anchor="middle" fill="#FFFFFF" font-size="38" font-weight="700" font-family="Inter" letter-spacing="-1">{pos_pct:.1f}%</text>
+                <text x="{cx}" y="{cy + 24}" text-anchor="middle" fill="{arc_color}" font-size="13" font-weight="600" font-family="Inter">{health_text}</text>
+            </svg>
+        </div>
+        """)
 
 # ==========================================
-# TAB 2: USER FEEDBACK (DYNAMIC DATA)
+# TAB 2: USER FEEDBACK
 # ==========================================
 with tab2:
     def get_tags(text):
         t = str(text).lower()
         tags = []
-        if any(k in t for k in ["fee", "charge", "exit", "brokerage", "deduct"]):
-            tags.append("#exitload")
-        if any(k in t for k in ["ui", "app", "easy", "simple", "interface"]):
-            tags.append("#usability")
-        if any(k in t for k in ["crash", "slow", "lag", "bug", "error"]):
-            tags.append("#performance")
-        if any(k in t for k in ["support", "help", "service", "reply"]):
-            tags.append("#support")
-        if not tags:
-            tags = ["#experience"]
-        return tags[:2]
+        if any(k in t for k in ["fee", "charge", "exit", "brokerage", "deduct"]): tags.append("#exitload")
+        if any(k in t for k in ["ui", "app", "easy", "simple", "interface"]): tags.append("#usability")
+        if any(k in t for k in ["crash", "slow", "lag", "bug", "error"]): tags.append("#performance")
+        if any(k in t for k in ["support", "help", "service", "reply"]): tags.append("#support")
+        return (tags or ["#experience"])[:2]
 
-    fb_main, fb_side = st.columns([2.2, 1])
-
+    fb_main, fb_side = st.columns([2.2, 1], gap="large")
     with fb_main:
         filter_col1, filter_col2 = st.columns([2, 1])
         with filter_col1:
-            st.markdown('<div class="section-title">Verified Play Store Feedback</div>', unsafe_allow_html=True)
-            st.markdown('<div class="section-sub">Filter reviews by star rating</div>', unsafe_allow_html=True)
+            render_html('<div class="section-title">Verified Play Store Feedback</div><div class="section-sub">Filter reviews by star rating</div>')
         with filter_col2:
-            selected_star = st.selectbox(
-                "Filter", ["All Ratings", "5 ★", "4 ★", "3 ★", "2 ★", "1 ★"],
-                label_visibility="collapsed"
-            )
+            selected_star = st.selectbox("Filter", ["All Ratings", "5 Stars", "4 Stars", "3 Stars", "2 Stars", "1 Star"], label_visibility="collapsed")
 
         filtered_df = df if selected_star == "All Ratings" else df[df["rating"] == int(selected_star[0])]
-
-        st.markdown('<div class="fb-col-headers"><div>Message</div><div style="text-align:center;">Sentiment</div><div style="text-align:right;">Score</div></div>', unsafe_allow_html=True)
+        render_html('<div class="fb-col-headers"><div>Message</div><div style="text-align:center;">Sentiment</div><div style="text-align:right;">Score</div></div>')
 
         for _, row in filtered_df.head(8).iterrows():
             user_name = str(row["user"])
             initials = "".join([w[0].upper() for w in user_name.split()[:2]]) or "U"
             msg = str(row["review_text"])
-            if len(msg) > 125:
-                msg = msg[:122] + "..."
+            if len(msg) > 125: msg = msg[:122] + "..."
             rating = int(row["rating"])
-
             if rating >= 4:
-                pill_cls = "pill-green"
-                score_val = f"{min(9.8, rating * 1.9 + 0.2):.1f}/10"
+                pill_cls, score_val = "pill-green", f"{min(9.8, rating * 1.9 + 0.2):.1f}/10"
             elif rating == 3:
-                pill_cls = "pill-yellow"
-                score_val = "6.5/10"
+                pill_cls, score_val = "pill-yellow", "6.5/10"
             else:
-                pill_cls = "pill-red"
-                score_val = f"{max(1.8, rating * 1.9):.1f}/10"
-
+                pill_cls, score_val = "pill-red", f"{max(1.8, rating * 1.9):.1f}/10"
             tags_html = "".join([f'<span class="fb-tag">{tg}</span>' for tg in get_tags(msg)])
-
-            st.markdown(
-                f'<div class="fb-row"><div class="fb-user-block"><div class="fb-avatar">{initials}</div><div><div class="fb-name">{user_name}</div><div class="fb-msg">{msg}</div><div class="fb-tags">{tags_html}</div></div></div><div><div class="sentiment-pill {pill_cls}"></div></div><div class="fb-score">{score_val}</div></div>',
-                unsafe_allow_html=True
-            )
+            render_html(f'<div class="fb-row"><div class="fb-user-block"><div class="fb-avatar">{initials}</div><div><div class="fb-name">{user_name}</div><div class="fb-msg">{msg}</div><div class="fb-tags">{tags_html}</div></div></div><div><div class="sentiment-pill {pill_cls}"></div></div><div class="fb-score">{score_val}</div></div>')
 
     with fb_side:
-        st.markdown('<div class="section-title">Topic Breakdown</div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-sub">Detected across all reviews</div>', unsafe_allow_html=True)
-
+        render_html('<div class="section-title">Topic Breakdown</div><div class="section-sub">Detected across all reviews</div>')
         t_usability = max(1, int(all_text.str.contains("ui|app|easy|simple|interface|good|best", na=False).sum()))
         t_exit = max(1, int(all_text.str.contains("fee|charge|exit|brokerage|deduct", na=False).sum()))
         t_perf = max(1, int(all_text.str.contains("crash|slow|lag|bug|error|glitch", na=False).sum()))
@@ -704,28 +814,19 @@ with tab2:
         fig_topic = go.Figure(data=[go.Pie(
             labels=["Usability", "Exit Load", "Performance", "Support"],
             values=[t_usability, t_exit, t_perf, t_support],
-            hole=0.68,
-            marker=dict(
-                colors=["#10B981", "#8B5CF6", "#38BDF8", "#F43F5E"],
-                line=dict(color="#060A14", width=2)
-            ),
-            textinfo="percent",
-            textfont=dict(size=11, color="#F8FAFC"),
+            hole=0.52,
+            marker=dict(colors=["#10B981", "#6366F1", "#38BDF8", "#F59E0B"], line=dict(color="#060918", width=3)),
+            textinfo="percent", textposition="inside", textfont=dict(size=11, color="#FFFFFF", family="Inter"),
             hovertemplate="<b>%{label}</b>: %{value} mentions (%{percent})<extra></extra>"
         )])
         fig_topic.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            height=190,
-            margin=dict(l=5, r=5, t=5, b=5),
-            showlegend=True,
-            legend=dict(font=dict(size=10, color="#CBD5E1"), orientation="v", y=0.5)
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            hoverlabel=TOOLTIP_STYLE, height=215, margin=dict(l=8, r=8, t=10, b=10),
+            showlegend=True, legend=dict(font=dict(size=10.5, color="#E2E8F0"), orientation="v", y=0.5)
         )
-        st.plotly_chart(fig_topic, use_container_width=True)
+        st.plotly_chart(fig_topic, use_container_width=True, config=PLOTLY_CONFIG)
 
-        st.markdown('<div class="section-title" style="margin-top:8px;">Sentiment Trend</div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-sub">Positive % across review batches</div>', unsafe_allow_html=True)
-
+        render_html('<div class="section-title" style="margin-top:16px;">Sentiment Trend</div><div class="section-sub">Positive vs. negative % across review batches</div>')
         chunks = 5
         chunk_size = max(1, len(df) // chunks)
         batch_labels, batch_pos, batch_neg = [], [], []
@@ -737,131 +838,25 @@ with tab2:
                 batch_neg.append(round((sub["rating"] <= 2).mean() * 100, 1))
 
         fig_trend = go.Figure()
-        fig_trend.add_trace(go.Scatter(
-            x=batch_labels, y=batch_pos, mode="lines+markers",
-            line=dict(color="#10B981", width=2.2, shape="spline"),
-            marker=dict(size=5), name="Positive %"
-        ))
-        fig_trend.add_trace(go.Scatter(
-            x=batch_labels, y=batch_neg, mode="lines+markers",
-            line=dict(color="#8B5CF6", width=2.2, shape="spline"),
-            marker=dict(size=5), name="Negative %"
-        ))
+        fig_trend.add_trace(go.Scatter(x=batch_labels, y=batch_pos, mode="lines+markers", line=dict(color="#10B981", width=2.5, shape="spline", smoothing=1.1), marker=dict(size=6, color="#10B981"), fill="tozeroy", fillcolor="rgba(16, 185, 129, 0.14)", name="Positive %"))
+        fig_trend.add_trace(go.Scatter(x=batch_labels, y=batch_neg, mode="lines+markers", line=dict(color="#6366F1", width=2.2, shape="spline", smoothing=1.1), marker=dict(size=6, color="#818CF8"), name="Negative %"))
         fig_trend.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            height=150,
-            margin=dict(l=5, r=5, t=5, b=20),
+            paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+            hoverlabel=TOOLTIP_STYLE, height=160, margin=dict(l=8, r=8, t=10, b=18),
             showlegend=False,
             xaxis=dict(showgrid=False, tickfont=dict(size=10, color="#94A3B8")),
-            yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", showticklabels=False)
+            yaxis=dict(showgrid=True, gridcolor="rgba(255, 255, 255, 0.08)", showticklabels=False)
         )
-        st.plotly_chart(fig_trend, use_container_width=True)
+        st.plotly_chart(fig_trend, use_container_width=True, config=PLOTLY_CONFIG)
 
         low_total = max(1, len(low_reviews))
         p_exit = min(100, int(round((exit_load_mentions / low_total) * 100)))
         p_with = min(100, int(round((withdrawal_mentions / low_total) * 100)))
         p_bugs = min(100, int(round((app_bug_mentions / low_total) * 100)))
-
-        st.markdown(
-            f'<div class="glass-surface" style="margin-top:8px;"><div class="section-title" style="margin-bottom:10px;">Top Issues (% of low ratings)</div><div class="issue-row"><div class="issue-label"><span>Exit Load &amp; Fees</span><span>{p_exit}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_exit}%;"></div></div></div><div class="issue-row"><div class="issue-label"><span>Withdrawal Delays</span><span>{p_with}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_with}%;"></div></div></div><div class="issue-row" style="margin-bottom:0;"><div class="issue-label"><span>App Lag &amp; Glitches</span><span>{p_bugs}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_bugs}%;"></div></div></div></div>',
-            unsafe_allow_html=True
-        )
+        render_html(f'<div class="glass-surface" style="margin-top:16px;"><div class="section-title" style="margin-bottom:12px;">Top Issues (% of low ratings)</div><div class="issue-row"><div class="issue-label"><span>Exit Load &amp; Fees</span><span>{p_exit}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_exit}%;"></div></div></div><div class="issue-row"><div class="issue-label"><span>Withdrawal Delays</span><span>{p_with}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_with}%;"></div></div></div><div class="issue-row" style="margin-bottom:0;"><div class="issue-label"><span>App Lag &amp; Glitches</span><span>{p_bugs}%</span></div><div class="issue-bar-bg"><div class="issue-bar-fill" style="width:{p_bugs}%;"></div></div></div></div>')
 
 # ==========================================
-# TAB 3: EXIT LOAD INTELLIGENCE SIMULATOR
+# TAB 3: FEE EXPLAINER
 # ==========================================
 with tab3:
-    st.markdown('<div class="section-title">Exit Load Intelligence</div>', unsafe_allow_html=True)
-    st.markdown('<div class="section-sub">Estimate redemption costs before making investment decisions</div>', unsafe_allow_html=True)
-
-    sim_left, sim_mid, sim_right = st.columns([1.05, 1.55, 1.1])
-
-    with sim_left:
-        fund_type = st.selectbox(
-            "Fund Category",
-            ["Equity Mutual Fund (1% < 365d)", "Debt / Liquid Fund (0.5% < 7d)", "Custom Rule"]
-        )
-
-        if fund_type == "Equity Mutual Fund (1% < 365d)":
-            exit_rate = 1.0
-            cutoff_days = 365
-        elif fund_type == "Debt / Liquid Fund (0.5% < 7d)":
-            exit_rate = 0.5
-            cutoff_days = 7
-        else:
-            exit_rate = st.slider("Exit Load Rate (%)", 0.0, 3.0, 1.0, 0.25)
-            cutoff_days = st.slider("Exit Load Window (Days)", 7, 730, 365, 1)
-
-        inv = st.number_input("Redemption Amount (₹)", min_value=1000, max_value=10000000, value=50000, step=1000)
-        max_slider = max(365, cutoff_days + 30)
-        days = st.slider("Holding Period (Days)", 1, max_slider, min(90, max_slider))
-
-    fee = (inv * (exit_rate / 100.0)) if days < cutoff_days else 0.0
-    net = inv - fee
-    days_left = max(0, cutoff_days - days)
-
-    with sim_mid:
-        fee_color = "#F43F5E" if fee > 0 else "#10B981"
-        st.markdown(
-            f'<div class="sim-hero-result"><div class="sim-primary-label">Estimated Exit Load</div><div class="sim-primary-val" style="color:{fee_color};">₹{fee:,.2f}</div><div class="sim-sub-row"><div><div class="sim-sub-label">Net Payout</div><div class="sim-sub-val" style="color:#10B981;">₹{net:,.0f}</div></div><div><div class="sim-sub-label">Redemption</div><div class="sim-sub-val">₹{inv:,.0f}</div></div><div><div class="sim-sub-label">Holding Period</div><div class="sim-sub-val">{days} days</div></div></div></div>',
-            unsafe_allow_html=True
-        )
-
-        st.markdown('<div class="section-title">Exit Load Cliff Timeline</div>', unsafe_allow_html=True)
-        st.markdown('<div class="section-sub">Shows when your redemption becomes 100% fee-free</div>', unsafe_allow_html=True)
-
-        x_days = sorted(list(set([1, max(1, cutoff_days // 4), max(1, cutoff_days // 2), max(1, cutoff_days - 1), cutoff_days, max_slider])))
-        y_fees = [(inv * (exit_rate / 100.0)) if d < cutoff_days else 0.0 for d in x_days]
-
-        fig_cliff = go.Figure()
-        fig_cliff.add_trace(go.Scatter(
-            x=x_days,
-            y=y_fees,
-            mode="lines",
-            name="Exit Load (₹)",
-            line=dict(color="#8B5CF6", width=2.8, shape="hv"),
-            fill="tozeroy",
-            fillcolor="rgba(139, 92, 246, 0.16)",
-            hovertemplate="Day %{x}<br>Fee: ₹%{y:,.0f}<extra></extra>"
-        ))
-        fig_cliff.add_trace(go.Scatter(
-            x=[days],
-            y=[fee],
-            mode="markers+text",
-            name="Your Selection",
-            marker=dict(size=12, color="#10B981", line=dict(color="#F8FAFC", width=2)),
-            text=[f"Day {days}: ₹{fee:,.0f}"],
-            textposition="top center",
-            textfont=dict(color="#F8FAFC", size=11),
-            hovertemplate="<b>Selected: Day %{x}</b><br>Fee: ₹%{y:,.0f}<extra></extra>"
-        ))
-        fig_cliff.update_layout(
-            paper_bgcolor="rgba(0,0,0,0)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#CBD5E1", family="Inter"),
-            height=220,
-            margin=dict(l=10, r=10, t=22, b=10),
-            showlegend=False,
-            xaxis=dict(title="Holding Period (Days)", showgrid=False, zeroline=False),
-            yaxis=dict(title="Exit Load (₹)", showgrid=True, gridcolor="rgba(255,255,255,0.06)", zeroline=False)
-        )
-        st.plotly_chart(fig_cliff, use_container_width=True)
-
-    with sim_right:
-        scenarios = [30, 90, 180, 365] if cutoff_days >= 30 else [1, 3, 7, 30]
-        rows_html = "".join([
-            f'<tr class="{"active-row" if ((inv * (exit_rate / 100.0)) if sc_day < cutoff_days else 0.0) == 0 else ""}"><td>{sc_day} days</td><td style="text-align:right;">₹{((inv * (exit_rate / 100.0)) if sc_day < cutoff_days else 0.0):,.0f}</td></tr>'
-            for sc_day in scenarios
-        ])
-
-        status_msg = (
-            f"Wait <b>{days_left} more days</b> to save <b style='color:#10B981;'>₹{fee:,.0f}</b> in exit load."
-            if days_left > 0
-            else "<b style='color:#10B981;'>Fee-free redemption!</b> You have passed the exit load window."
-        )
-
-        st.markdown(
-            f'<div class="glass-surface"><div class="section-title" style="margin-bottom:8px;">Compare Scenarios</div><table class="scenario-table"><thead><tr><th>Holding Period</th><th style="text-align:right;">Assumed Fee</th></tr></thead><tbody>{rows_html}</tbody></table><div class="sim-disclaimer">Illustrative calculation using a {exit_rate:.2g}% exit load before {cutoff_days} days, not an official Groww or mutual fund scheme rule.</div></div><div class="glass-surface"><div class="section-title" style="margin-bottom:6px;">Smart Redemption Insight</div><div style="font-size:0.84rem;color:#E2E8F0;line-height:1.5;">{status_msg}</div></div>',
-            unsafe_allow_html=True
-        )
+    render_fee_explainer_tab(exit_load_mentions)
