@@ -16,7 +16,6 @@ st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    /* Deep Dark Background with Cyan, Purple & Emerald Ambient Glow */
     .stApp {
         background:
             radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.16), transparent 32%),
@@ -29,7 +28,6 @@ st.markdown("""
 
     #MainMenu, footer, header {visibility: hidden;}
 
-    /* Top Glass Header */
     .glass-hero {
         background: rgba(15, 23, 42, 0.55);
         backdrop-filter: blur(18px);
@@ -66,7 +64,6 @@ st.markdown("""
         margin-top: 6px;
     }
 
-    /* Glass KPI Cards */
     .kpi-card {
         background: rgba(15, 23, 42, 0.48);
         backdrop-filter: blur(14px);
@@ -102,7 +99,6 @@ st.markdown("""
         color: #64748B;
     }
 
-    /* Soft Glass Panel (Non-Boxy) */
     .glass-panel {
         background: rgba(15, 23, 42, 0.42);
         backdrop-filter: blur(16px);
@@ -126,7 +122,6 @@ st.markdown("""
         margin-bottom: 8px;
     }
 
-    /* Soft Review Quote Card (Non-Boxy) */
     .quote-card {
         background: rgba(15, 23, 42, 0.45);
         backdrop-filter: blur(12px);
@@ -138,7 +133,6 @@ st.markdown("""
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
     }
 
-    /* Tabs Styling */
     .stTabs [data-baseweb="tab-list"] {
         background: rgba(15, 23, 42, 0.55);
         backdrop-filter: blur(12px);
@@ -172,15 +166,21 @@ def load_reviews():
             low = col.lower().strip()
             if low in ["score", "rating", "stars"]:
                 col_map[col] = "rating"
-            elif low in ["content", "review_text", "review"]:
+            elif low in ["content", "review_text", "review", "text", "comment"]:
                 col_map[col] = "review_text"
-            elif low in ["username", "user"]:
+            elif low in ["username", "user", "author", "name"]:
                 col_map[col] = "user"
         df = df.rename(columns=col_map)
-        df["rating"] = pd.to_numeric(df["rating"], errors="coerce").fillna(5).astype(int)
-        df["review_text"] = df["review_text"].astype(str)
+
+        if "rating" not in df.columns:
+            df["rating"] = 5
+        if "review_text" not in df.columns:
+            df["review_text"] = "No review text available."
         if "user" not in df.columns:
             df["user"] = "Play Store User"
+
+        df["rating"] = pd.to_numeric(df["rating"], errors="coerce").fillna(5).astype(int)
+        df["review_text"] = df["review_text"].fillna("").astype(str)
         return df, True
     else:
         sample_data = pd.DataFrame({
@@ -199,12 +199,12 @@ def load_reviews():
 df, file_found = load_reviews()
 
 total_reviews = len(df)
-avg_rating = df["rating"].mean()
+avg_rating = df["rating"].mean() if total_reviews > 0 else 0
 pos_count = int((df["rating"] >= 4).sum())
 neu_count = int((df["rating"] == 3).sum())
 neg_count = int((df["rating"] <= 2).sum())
-pos_pct = (pos_count / total_reviews) * 100
-neg_pct = (neg_count / total_reviews) * 100
+pos_pct = (pos_count / total_reviews) * 100 if total_reviews > 0 else 0
+neg_pct = (neg_count / total_reviews) * 100 if total_reviews > 0 else 0
 
 # --- HERO BANNER ---
 st.markdown(f"""
@@ -260,7 +260,6 @@ tab1, tab2, tab3 = st.tabs(["📊 Analytics Overview", "💬 User Feedback", "�
 with tab1:
     col_left, col_right = st.columns([1.3, 1])
 
-    # LEFT: Smooth Neon Area Chart (Rating Curve)
     with col_left:
         st.markdown("""
         <div class="glass-panel">
@@ -292,7 +291,6 @@ with tab1:
         )
         st.plotly_chart(fig_area, use_container_width=True)
 
-    # RIGHT: Glass Donut Chart (Sentiment Split)
     with col_right:
         st.markdown("""
         <div class="glass-panel">
@@ -368,4 +366,8 @@ with tab3:
         net = inv - fee
         st.markdown(f"""
         <div class="kpi-card" style="margin-top:8px;">
-            <div class="kpi-label">Estimated Exit Load (1% if &
+            <div class="kpi-label">Estimated Exit Load (1% if &lt; 365 days)</div>
+            <div class="kpi-value" style="color:#F43F5E;">₹ {fee:,.2f}</div>
+            <div class="kpi-delta" style="color:#10B981;">Net Payout: ₹ {net:,.2f}</div>
+        </div>
+        """, unsafe_allow_html=True)
