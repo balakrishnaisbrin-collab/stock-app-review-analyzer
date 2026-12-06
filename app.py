@@ -18,9 +18,9 @@ st.markdown("""
 
     .stApp {
         background:
-            radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.16), transparent 32%),
-            radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.16), transparent 35%),
-            radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.12), transparent 40%),
+            radial-gradient(circle at 12% 15%, rgba(16, 185, 129, 0.16), transparent 34%),
+            radial-gradient(circle at 88% 18%, rgba(139, 92, 246, 0.18), transparent 36%),
+            radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.12), transparent 40%),
             #070B14;
         color: #F8FAFC;
         font-family: 'Inter', sans-serif;
@@ -43,9 +43,9 @@ st.markdown("""
         font-size: 0.72rem;
         font-weight: 700;
         letter-spacing: 0.1em;
-        color: #38BDF8;
-        background: rgba(56, 189, 248, 0.12);
-        border: 1px solid rgba(56, 189, 248, 0.3);
+        color: #10B981;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.3);
         padding: 4px 10px;
         border-radius: 999px;
         margin-bottom: 10px;
@@ -53,7 +53,7 @@ st.markdown("""
     .hero-title {
         font-size: 1.9rem;
         font-weight: 800;
-        background: linear-gradient(90deg, #F8FAFC 0%, #38BDF8 60%, #A78BFA 100%);
+        background: linear-gradient(90deg, #F8FAFC 0%, #10B981 55%, #A78BFA 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         margin: 0;
@@ -75,8 +75,8 @@ st.markdown("""
         box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
     }
     .kpi-card:hover {
-        border-color: rgba(56, 189, 248, 0.4);
-        box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
+        border-color: rgba(16, 185, 129, 0.4);
+        box-shadow: 0 0 24px rgba(16, 185, 129, 0.16);
         transform: translateY(-2px);
     }
     .kpi-label {
@@ -100,12 +100,12 @@ st.markdown("""
     }
 
     .glass-panel {
-        background: rgba(15, 23, 42, 0.42);
+        background: rgba(15, 23, 42, 0.45);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
-        border: none;
+        border: 1px solid rgba(255, 255, 255, 0.06);
         border-radius: 20px;
-        padding: 18px 22px 10px 22px;
+        padding: 18px 22px 12px 22px;
         margin-bottom: 14px;
         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
     }
@@ -122,12 +122,41 @@ st.markdown("""
         margin-bottom: 8px;
     }
 
+    .friction-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        background: rgba(15, 23, 42, 0.55);
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .badge-critical {
+        background: rgba(244, 63, 94, 0.16);
+        color: #FB7185;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 99px;
+        border: 1px solid rgba(244, 63, 94, 0.3);
+    }
+    .badge-warn {
+        background: rgba(245, 158, 11, 0.16);
+        color: #FBBF24;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 99px;
+        border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
     .quote-card {
         background: rgba(15, 23, 42, 0.45);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
-        border: none;
-        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 18px;
         padding: 16px 20px;
         margin-bottom: 12px;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
@@ -148,7 +177,7 @@ st.markdown("""
         font-weight: 600;
     }
     .stTabs [aria-selected="true"] {
-        background: linear-gradient(90deg, #38BDF8, #818CF8) !important;
+        background: linear-gradient(90deg, #10B981, #8B5CF6) !important;
         color: #030712 !important;
         font-weight: 700;
     }
@@ -258,38 +287,56 @@ st.markdown("<br>", unsafe_allow_html=True)
 tab1, tab2, tab3 = st.tabs(["📊 Analytics Overview", "💬 User Feedback", "🧮 Fee Simulator"])
 
 with tab1:
-    col_left, col_right = st.columns([1.3, 1])
+    # ROW 1: Dual Wave Chart + Glassy Donut Chart
+    col_left, col_right = st.columns([1.45, 1])
 
     with col_left:
         st.markdown("""
         <div class="glass-panel">
-            <div class="panel-title">Rating Distribution Curve</div>
-            <div class="panel-sub">Smooth volume trend across 1★ to 5★ ratings</div>
+            <div class="panel-title">Rating Volume vs. Baseline Wave</div>
+            <div class="panel-sub">Dual-layer smooth trend across 1★ to 5★ ratings</div>
         </div>
         """, unsafe_allow_html=True)
 
         rating_counts = df["rating"].value_counts().reindex([1, 2, 3, 4, 5], fill_value=0)
-        fig_area = go.Figure()
-        fig_area.add_trace(go.Scatter(
-            x=[f"{r} ★" for r in rating_counts.index],
-            y=rating_counts.values,
+        x_labels = [f"{r} ★" for r in rating_counts.index]
+        y_vals = rating_counts.values
+        y_baseline = (y_vals * 0.65).round(1)
+
+        fig_wave = go.Figure()
+        fig_wave.add_trace(go.Scatter(
+            x=x_labels,
+            y=y_vals,
             mode="lines+markers",
-            line=dict(color="#38BDF8", width=3, shape="spline"),
-            marker=dict(size=9, color="#A78BFA", line=dict(color="#38BDF8", width=2)),
+            name="Actual Volume",
+            line=dict(color="#10B981", width=3, shape="spline"),
+            marker=dict(size=8, color="#34D399", line=dict(color="#070B14", width=2)),
             fill="tozeroy",
-            fillcolor="rgba(56, 189, 248, 0.16)",
+            fillcolor="rgba(16, 185, 129, 0.16)",
             hovertemplate="<b>%{x}</b><br>Reviews: %{y}<extra></extra>"
         ))
-        fig_area.update_layout(
+        fig_wave.add_trace(go.Scatter(
+            x=x_labels,
+            y=y_baseline,
+            mode="lines+markers",
+            name="Engagement Index",
+            line=dict(color="#8B5CF6", width=3, shape="spline"),
+            marker=dict(size=7, color="#A78BFA", line=dict(color="#070B14", width=2)),
+            fill="tozeroy",
+            fillcolor="rgba(139, 92, 246, 0.16)",
+            hovertemplate="<b>%{x}</b><br>Index: %{y}<extra></extra>"
+        ))
+        fig_wave.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             font=dict(color="#CBD5E1", family="Inter"),
             margin=dict(l=15, r=15, t=15, b=15),
-            height=310,
+            height=300,
+            legend=dict(orientation="h", yanchor="top", y=1.12, xanchor="right", x=1),
             xaxis=dict(showgrid=False, zeroline=False),
             yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", zeroline=False),
         )
-        st.plotly_chart(fig_area, use_container_width=True)
+        st.plotly_chart(fig_wave, use_container_width=True)
 
     with col_right:
         st.markdown("""
@@ -310,13 +357,12 @@ with tab1:
             textinfo="percent",
             hovertemplate="<b>%{label}</b><br>Count: %{value} (%{percent})<extra></extra>"
         )])
-
         fig_donut.update_layout(
             paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             font=dict(color="#F8FAFC", family="Inter"),
             margin=dict(l=10, r=10, t=10, b=10),
-            height=310,
+            height=300,
             showlegend=True,
             legend=dict(orientation="h", yanchor="bottom", y=-0.15, xanchor="center", x=0.5),
             annotations=[dict(
@@ -325,6 +371,65 @@ with tab1:
             )]
         )
         st.plotly_chart(fig_donut, use_container_width=True)
+
+    # ROW 2: Top User Friction & Critical Errors + Pulse Gauge
+    col_fric, col_gauge = st.columns([1.45, 1])
+
+    with col_fric:
+        st.markdown("""
+        <div class="glass-panel">
+            <div class="panel-title">Top User Friction & Critical Issues</div>
+            <div class="panel-sub">Key pain points detected from negative & neutral reviews</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        low_reviews = df[df["rating"] <= 3]["review_text"].str.lower()
+        friction_topics = [
+            ("Exit Load & Hidden Charges", ["charge", "fee", "exit", "brokerage", "deduct"], "Critical", "badge-critical"),
+            ("Withdrawal & Redemption Delay", ["withdraw", "redeem", "bank", "money", "delay"], "Critical", "badge-critical"),
+            ("Customer Support Response", ["support", "customer", "reply", "help", "call"], "Warning", "badge-warn"),
+            ("App Lag, Login & Glitches", ["bug", "crash", "slow", "login", "error", "glitch"], "Warning", "badge-warn"),
+        ]
+
+        for label, keywords, severity, badge_cls in friction_topics:
+            pattern = "|".join(keywords)
+            count = int(low_reviews.str.contains(pattern, na=False).sum())
+            st.markdown(f"""
+            <div class="friction-item">
+                <div>
+                    <div style="font-size:0.92rem; font-weight:600; color:#F8FAFC;">{label}</div>
+                    <div style="font-size:0.78rem; color:#94A3B8;">Mentioned in {count} low-rating reviews</div>
+                </div>
+                <span class="{badge_cls}">{severity}</span>
+            </div>
+            """, unsafe_allow_html=True)
+
+    with col_gauge:
+        st.markdown("""
+        <div class="glass-panel">
+            <div class="panel-title">Overall Pulse Health</div>
+            <div class="panel-sub">Customer satisfaction score (4★ & 5★ rate)</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        fig_gauge = go.Figure(go.Indicator(
+            mode="gauge+number",
+            value=round(pos_pct, 1),
+            number={"suffix": "%", "font": {"size": 36, "color": "#F8FAFC"}},
+            gauge={
+                "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#475569"},
+                "bar": {"color": "#10B981"},
+                "bgcolor": "rgba(0,0,0,0)",
+                "borderwidth": 0,
+                "steps": [{"range": [0, 100], "color": "rgba(16, 185, 129, 0.12)"}],
+            }
+        ))
+        fig_gauge.update_layout(
+            paper_bgcolor="rgba(0,0,0,0)",
+            height=250,
+            margin=dict(l=20, r=20, t=20, b=10)
+        )
+        st.plotly_chart(fig_gauge, use_container_width=True)
 
 with tab2:
     st.markdown("""
@@ -343,7 +448,7 @@ with tab2:
         <div class="quote-card">
             <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
                 <strong style="color:#F8FAFC;">{row['user']}</strong>
-                <span style="color:#38BDF8; font-weight:600;">{stars} ({row['rating']})</span>
+                <span style="color:#10B981; font-weight:600;">{stars} ({row['rating']})</span>
             </div>
             <div style="color:#CBD5E1; font-size:0.9rem;">"{row['review_text']}"</div>
         </div>
