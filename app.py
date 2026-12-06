@@ -16,7 +16,7 @@ st.markdown("""
 <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-    /* Deep Dark Background with Cyan & Purple Ambient Glow */
+    /* Deep Dark Background with Cyan, Purple & Emerald Ambient Glow */
     .stApp {
         background:
             radial-gradient(circle at 12% 15%, rgba(56, 189, 248, 0.16), transparent 32%),
@@ -34,8 +34,8 @@ st.markdown("""
         background: rgba(15, 23, 42, 0.55);
         backdrop-filter: blur(18px);
         -webkit-backdrop-filter: blur(18px);
-        border: 1px solid rgba(255, 255, 255, 0.09);
-        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 22px;
         padding: 24px 30px;
         margin-bottom: 22px;
         box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.08);
@@ -68,17 +68,17 @@ st.markdown("""
 
     /* Glass KPI Cards */
     .kpi-card {
-        background: rgba(15, 23, 42, 0.5);
+        background: rgba(15, 23, 42, 0.48);
         backdrop-filter: blur(14px);
         -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 20px;
         padding: 20px 22px;
         transition: all 0.25s ease;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
     }
     .kpi-card:hover {
-        border-color: rgba(56, 189, 248, 0.45);
+        border-color: rgba(56, 189, 248, 0.4);
         box-shadow: 0 0 24px rgba(56, 189, 248, 0.18);
         transform: translateY(-2px);
     }
@@ -102,16 +102,16 @@ st.markdown("""
         color: #64748B;
     }
 
-    /* Glass Chart & Content Container */
+    /* Soft Glass Panel (Non-Boxy) */
     .glass-panel {
-        background: rgba(15, 23, 42, 0.48);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 18px;
-        padding: 18px 22px 8px 22px;
+        background: rgba(15, 23, 42, 0.42);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: none;
+        border-radius: 20px;
+        padding: 18px 22px 10px 22px;
         margin-bottom: 14px;
-        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
     }
     .panel-title {
         font-size: 1.05rem;
@@ -126,28 +126,29 @@ st.markdown("""
         margin-bottom: 8px;
     }
 
-    /* Sleek Review Quote Card */
+    /* Soft Review Quote Card (Non-Boxy) */
     .quote-card {
-        background: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.07);
-        border-left: 3px solid #38BDF8;
-        border-radius: 12px;
-        padding: 14px 18px;
-        margin-bottom: 10px;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: none;
+        border-radius: 20px;
+        padding: 16px 20px;
+        margin-bottom: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);
     }
 
     /* Tabs Styling */
     .stTabs [data-baseweb="tab-list"] {
-        background: rgba(15, 23, 42, 0.6);
+        background: rgba(15, 23, 42, 0.55);
         backdrop-filter: blur(12px);
         padding: 6px;
-        border-radius: 14px;
+        border-radius: 16px;
         gap: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.06);
     }
     .stTabs [data-baseweb="tab"] {
-        border-radius: 10px;
+        border-radius: 12px;
         color: #94A3B8;
         padding: 8px 18px;
         font-weight: 600;
@@ -238,7 +239,7 @@ with c3:
     st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-label">Positive Sentiment</div>
-        <div class="kpi-value" style="color:#34D399;">{pos_pct:.1f}%</div>
+        <div class="kpi-value" style="color:#10B981;">{pos_pct:.1f}%</div>
         <div class="kpi-delta">{pos_count:,} reviews (4–5 ★)</div>
     </div>
     """, unsafe_allow_html=True)
@@ -246,7 +247,7 @@ with c4:
     st.markdown(f"""
     <div class="kpi-card">
         <div class="kpi-label">Negative Sentiment</div>
-        <div class="kpi-value" style="color:#FB7185;">{neg_pct:.1f}%</div>
+        <div class="kpi-value" style="color:#F43F5E;">{neg_pct:.1f}%</div>
         <div class="kpi-delta">{neg_count:,} reviews (1–2 ★)</div>
     </div>
     """, unsafe_allow_html=True)
@@ -281,17 +282,26 @@ with tab1:
             hovertemplate="<b>%{x}</b><br>Reviews: %{y}<extra></extra>"
         ))
         fig_area.update_layout(
-            paper_bgcolor="rgba(15, 23, 42, 0.45)",
+            paper_bgcolor="rgba(0,0,0,0)",
             plot_bgcolor="rgba(0,0,0,0)",
             font=dict(color="#CBD5E1", family="Inter"),
-            margin=dict(l=20, r=20, t=20, b=20),
-            height=330,
+            margin=dict(l=15, r=15, t=15, b=15),
+            height=310,
             xaxis=dict(showgrid=False, zeroline=False),
             yaxis=dict(showgrid=True, gridcolor="rgba(255,255,255,0.06)", zeroline=False),
         )
         st.plotly_chart(fig_area, use_container_width=True)
 
-            fig_donut = go.Figure(data=[go.Pie(
+    # RIGHT: Glass Donut Chart (Sentiment Split)
+    with col_right:
+        st.markdown("""
+        <div class="glass-panel">
+            <div class="panel-title">Sentiment Breakdown</div>
+            <div class="panel-sub">Positive vs Neutral vs Negative share</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        fig_donut = go.Figure(data=[go.Pie(
             labels=["Positive (4-5★)", "Neutral (3★)", "Negative (1-2★)"],
             values=[pos_count, neu_count, neg_count],
             hole=0.68,
@@ -314,40 +324,6 @@ with tab1:
             annotations=[dict(
                 text=f"<b>{total_reviews}</b><br><span style='font-size:11px;color:#94A3B8'>Total</span>",
                 x=0.5, y=0.5, font_size=22, showarrow=False, font_color="#F8FAFC"
-            )]
-        )
-        st.plotly_chart(fig_donut, use_container_width=True)
-
-    with col_right:
-        st.markdown("""
-        <div class="glass-panel">
-            <div class="panel-title">Sentiment Breakdown</div>
-            <div class="panel-sub">Positive vs Neutral vs Negative share</div>
-        </div>
-        """, unsafe_allow_html=True)
-
-        fig_donut = go.Figure(data=[go.Pie(
-            labels=["Positive (4-5★)", "Neutral (3★)", "Negative (1-2★)"],
-            values=[pos_count, neu_count, neg_count],
-            hole=0.66,
-            marker=dict(
-                colors=["#34D399", "#38BDF8", "#FB7185"],
-                line=dict(color="#070B14", width=3)
-            ),
-            textinfo="percent",
-            hovertemplate="<b>%{label}</b><br>Count: %{value} (%{percent})<extra></extra>"
-        )])
-        fig_donut.update_layout(
-            paper_bgcolor="rgba(15, 23, 42, 0.45)",
-            plot_bgcolor="rgba(0,0,0,0)",
-            font=dict(color="#CBD5E1", family="Inter"),
-            margin=dict(l=20, r=20, t=20, b=20),
-            height=330,
-            showlegend=True,
-            legend=dict(orientation="h", yanchor="bottom", y=-0.12, xanchor="center", x=0.5),
-            annotations=[dict(
-                text=f"<b>{total_reviews}</b><br><span style='font-size:11px;color:#94A3B8'>Total</span>",
-                x=0.5, y=0.5, font_size=20, showarrow=False, font_color="#F8FAFC"
             )]
         )
         st.plotly_chart(fig_donut, use_container_width=True)
@@ -392,8 +368,4 @@ with tab3:
         net = inv - fee
         st.markdown(f"""
         <div class="kpi-card" style="margin-top:8px;">
-            <div class="kpi-label">Estimated Exit Load (1% if &lt; 365 days)</div>
-            <div class="kpi-value" style="color:#FB7185;">₹ {fee:,.2f}</div>
-            <div class="kpi-delta" style="color:#34D399;">Net Payout: ₹ {net:,.2f}</div>
-        </div>
-        """, unsafe_allow_html=True)
+            <div class="kpi-label">Estimated Exit Load (1% if &
