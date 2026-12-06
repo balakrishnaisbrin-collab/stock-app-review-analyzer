@@ -23,7 +23,7 @@ try:
         with open(_cfg_path, "w", encoding="utf-8") as _f:
             _f.write(
                 '[theme]\nbase = "dark"\nprimaryColor = "#10B981"\n'
-                'backgroundColor = "#060B1A"\nsecondaryBackgroundColor = "#112242"\n'
+                'backgroundColor = "#060814"\nsecondaryBackgroundColor = "#101834"\n'
                 'textColor = "#F8FAFC"\n'
             )
 except OSError:
@@ -45,18 +45,19 @@ def render_html(html: str) -> None:
     st.markdown(cleaned, unsafe_allow_html=True)
 
 
-# --- GLOBAL CSS: DARK NAVY + TRANSLUCENT BLUE GLASS + EMERALD ACTIVE STATES ---
+# --- GLOBAL CSS: DARK NAVY + LAVENDER MIXED GLOW + TRANSLUCENT BLUE GLASS + CURVED GLOW TABS ---
 st.markdown("""
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 .stApp {
-    background-color: #060B1A;
+    background-color: #060814;
     background-image:
-        radial-gradient(ellipse 75% 50% at 12% 0%,   rgba(37, 99, 235, 0.18) 0%, transparent 65%),
-        radial-gradient(ellipse 65% 45% at 88% 8%,   rgba(56, 189, 248, 0.12) 0%, transparent 62%),
-        radial-gradient(ellipse 70% 50% at 50% 100%, rgba(29, 78, 216, 0.16) 0%, transparent 68%),
-        linear-gradient(160deg, #081024 0%, #060B1A 55%, #040814 100%);
+        radial-gradient(circle at 10% 12%, rgba(196, 181, 253, 0.36) 0%, rgba(167, 139, 250, 0.14) 28%, transparent 56%),
+        radial-gradient(circle at 14% 90%, rgba(125, 211, 252, 0.28) 0%, rgba(96, 165, 250, 0.10)  30%, transparent 58%),
+        radial-gradient(circle at 90% 86%, rgba(216, 180, 254, 0.32) 0%, rgba(168, 85, 247, 0.12)  32%, transparent 60%),
+        radial-gradient(circle at 88% 14%, rgba(129, 140, 248, 0.24) 0%, transparent 50%),
+        linear-gradient(155deg, #070B1A 0%, #050712 55%, #080B1C 100%);
     background-attachment: fixed;
     color: #F8FAFC;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -73,7 +74,7 @@ st.markdown("""
 
 #MainMenu, footer, header {visibility: hidden;}
 
-/* Translucent Blue Glass Cards with blur(24px) & Thin White Borders */
+/* Translucent Dark-Blue Glass Cards with blur(24px) & Thin White Borders */
 .hero-header,
 .kpi-card,
 .glass-surface,
@@ -82,14 +83,14 @@ st.markdown("""
 .fe-box,
 .st-key-xl_inputs,
 [data-testid="stPlotlyChart"] {
-    background: linear-gradient(145deg, rgba(22, 44, 84, 0.48) 0%, rgba(12, 24, 52, 0.42) 100%) !important;
-    backdrop-filter: blur(24px) !important;
-    -webkit-backdrop-filter: blur(24px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.20) !important;
+    background: linear-gradient(145deg, rgba(16, 24, 52, 0.54) 0%, rgba(9, 13, 30, 0.46) 100%) !important;
+    backdrop-filter: blur(24px) saturate(165%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(165%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.13) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.24) !important;
     box-shadow:
-        0 16px 38px rgba(2, 6, 20, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+        0 18px 40px rgba(2, 4, 14, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
 }
 
 [data-testid="stPlotlyChart"] {
@@ -128,7 +129,7 @@ st.markdown("""
     transition: border-color 0.2s ease, transform 0.2s ease;
 }
 .kpi-card:hover {
-    border-color: rgba(255, 255, 255, 0.24) !important;
+    border-color: rgba(255, 255, 255, 0.26) !important;
     transform: translateY(-2px);
 }
 .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
@@ -138,10 +139,10 @@ st.markdown("""
 
 /* Insight Strip */
 .insight-banner {
-    background: rgba(16, 34, 68, 0.52);
+    background: rgba(16, 24, 52, 0.56);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.13);
     border-left: 3px solid #10B981;
     border-radius: 12px;
     padding: 11px 18px; margin-bottom: 22px;
@@ -153,28 +154,51 @@ st.markdown("""
 .dot-amber { display:inline-block; width:7px; height:7px; border-radius:50%; background:#F59E0B; margin-right:8px; }
 .dot-rose  { display:inline-block; width:7px; height:7px; border-radius:50%; background:#F43F5E; margin-right:8px; }
 
-/* Tabs (Emerald ONLY for Active State) */
+/* Curved-Edge Glass Tabs with Glowing Active State */
 .stTabs [data-baseweb="tab-list"] {
-    background: transparent; border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    gap: 28px; padding: 0; margin-bottom: 22px;
+    background: rgba(12, 20, 44, 0.55);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 6px;
+    gap: 8px;
+    width: fit-content;
+    margin-bottom: 22px;
 }
 .stTabs [data-baseweb="tab"] {
-    background: transparent !important; border: none !important;
-    border-bottom: 2px solid transparent !important; border-radius: 0 !important;
-    color: #94A3B8 !important; padding: 8px 2px 12px 2px !important;
-    font-weight: 500; font-size: 0.9rem;
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    color: #94A3B8 !important;
+    padding: 8px 18px !important;
+    font-weight: 500;
+    font-size: 0.88rem;
+    transition: all 0.22s ease !important;
 }
-.stTabs [data-baseweb="tab"]:hover { color: #FFFFFF !important; }
+.stTabs [data-baseweb="tab"]:hover {
+    color: #F8FAFC !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
 .stTabs [aria-selected="true"] {
-    background: transparent !important; color: #FFFFFF !important;
-    font-weight: 600 !important; border-bottom: 2px solid #10B981 !important;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.28) 0%, rgba(56, 189, 248, 0.22) 100%) !important;
+    color: #FFFFFF !important;
+    font-weight: 600 !important;
+    border: 1px solid rgba(52, 211, 153, 0.55) !important;
+    box-shadow:
+        0 0 18px rgba(16, 185, 129, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
 }
-.stTabs [data-baseweb="tab-highlight"] { display: none !important; }
+.stTabs [data-baseweb="tab-highlight"],
+.stTabs [data-baseweb="tab-border"] {
+    display: none !important;
+}
 
 /* Native Inputs */
 div[data-baseweb="select"] > div,
 div[data-testid="stNumberInput"] > div > div {
-    background: rgba(10, 20, 44, 0.65) !important;
+    background: rgba(10, 16, 36, 0.65) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 10px !important; color: #FFFFFF !important;
 }
@@ -210,7 +234,7 @@ div[data-testid="stNumberInput"] input { color: #F8FAFC !important; font-weight:
 .fb-col-headers { display: grid; grid-template-columns: 1fr 90px 65px; gap: 12px; padding: 8px 16px; font-size: 0.70rem; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid rgba(255, 255, 255, 0.12); margin-bottom: 10px; }
 .fb-row { display: grid; grid-template-columns: 1fr 90px 65px; gap: 12px; align-items: center; border-radius: 14px; padding: 14px 16px; margin-bottom: 10px; }
 .fb-user-block { display: flex; align-items: flex-start; gap: 12px; }
-.fb-avatar { width: 32px; height: 32px; min-width: 32px; border-radius: 8px; background: rgba(59, 130, 246, 0.18); border: 1px solid rgba(147, 197, 253, 0.28); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.74rem; color: #DBEAFE; }
+.fb-avatar { width: 32px; height: 32px; min-width: 32px; border-radius: 8px; background: rgba(167, 139, 250, 0.18); border: 1px solid rgba(196, 181, 253, 0.28); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 0.74rem; color: #EDE9FE; }
 .fb-name { font-size: 0.85rem; font-weight: 600; color: #F8FAFC; margin-bottom: 2px; }
 .fb-msg { font-size: 0.80rem; color: #CBD5E1; line-height: 1.45; margin-bottom: 6px; }
 .fb-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -224,7 +248,7 @@ div[data-testid="stNumberInput"] input { color: #F8FAFC !important; font-weight:
 .issue-row { margin-bottom: 12px; }
 .issue-label { display: flex; justify-content: space-between; font-size: 0.77rem; color: #E2E8F0; margin-bottom: 5px; }
 .issue-bar-bg { height: 5px; background: rgba(255, 255, 255, 0.08); border-radius: 99px; overflow: hidden; }
-.issue-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3B82F6, #60A5FA); }
+.issue-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #3B82F6, #A78BFA); }
 
 /* --- FEE EXPLAINER TAB STYLES --- */
 .xl-card { border-radius: 16px; padding: 20px 22px; margin-bottom: 16px; }
@@ -236,7 +260,7 @@ div[data-testid="stNumberInput"] input { color: #F8FAFC !important; font-weight:
 .xl-dot { width:7px; height:7px; border-radius:50%; background:#10B981; }
 
 .fe-box { border-radius: 14px; padding: 16px 18px; height: 100%; margin-bottom: 16px; }
-.fe-kicker { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #93C5FD; margin-bottom: 6px; }
+.fe-kicker { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #C4B5FD; margin-bottom: 6px; }
 .fe-kicker.amber { color: #FBBF75; }
 .fe-kicker.emerald { color: #34D399; }
 .fe-heading { font-size: 0.92rem; font-weight: 600; color: #F8FAFC; margin-bottom: 6px; }
@@ -260,10 +284,10 @@ div[data-testid="stNumberInput"] input { color: #F8FAFC !important; font-weight:
 .xl-cmp-h { font-size:0.71rem; color:#94A3B8; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 12px 8px 12px; border-bottom: 1px solid rgba(255,255,255,.10); margin-bottom: 6px; }
 .xl-cmp-r { padding: 9px 12px; border-radius: 10px; border: 1px solid transparent; font-size:0.83rem; color:#F8FAFC; margin-bottom: 4px; }
 .xl-cmp-r.thr { background: rgba(16,185,129,.10); border-color: rgba(16,185,129,.30); }
-.xl-cmp-r.cur { background: rgba(59,130,246,.12); border-color: rgba(147,197,253,.32); }
+.xl-cmp-r.cur { background: rgba(167,139,250,.12); border-color: rgba(196,181,253,.32); }
 .xl-tag { display:inline-block; font-size:0.65rem; font-weight:600; padding:2px 7px; border-radius:5px; margin-left: 6px; }
 .xl-tag.thr { color:#34D399; background: rgba(16,185,129,.16); }
-.xl-tag.cur { color:#93C5FD; background: rgba(59,130,246,.20); }
+.xl-tag.cur { color:#C4B5FD; background: rgba(167,139,250,.20); }
 .xl-ins { border-left: 3px solid #10B981 !important; }
 .xl-ins.warn { border-left-color: #FBBF75 !important; }
 .xl-ins-title { font-size: 1.0rem; font-weight: 600; color:#F8FAFC; margin: 6px 0 8px 0; }
@@ -273,7 +297,7 @@ div[data-testid="stNumberInput"] input { color: #F8FAFC !important; font-weight:
 """, unsafe_allow_html=True)
 
 TOOLTIP_STYLE = dict(
-    bgcolor="rgba(6, 11, 26, 0.96)",
+    bgcolor="rgba(6, 8, 20, 0.96)",
     bordercolor="rgba(255, 255, 255, 0.18)",
     font=dict(family="Inter", size=12, color="#F8FAFC")
 )
@@ -417,8 +441,8 @@ def render_fee_explainer_tab(fee_mentions_count: int = 0) -> None:
         fig_cliff = go.Figure()
         fig_cliff.add_trace(go.Scatter(
             x=x_days, y=y_fees, mode="lines", name="Exit Load (₹)",
-            line=dict(color="#60A5FA", width=2.6, shape="hv"),
-            fill="tozeroy", fillcolor="rgba(59, 130, 246, 0.14)",
+            line=dict(color="#A78BFA", width=2.6, shape="hv"),
+            fill="tozeroy", fillcolor="rgba(167, 139, 250, 0.14)",
             hovertemplate="Day %{x}<br>Exit Load: ₹%{y:,.0f}<extra></extra>"
         ))
         fig_cliff.add_trace(go.Scatter(
@@ -595,15 +619,15 @@ with tab1:
         fig_wave.add_trace(go.Scatter(
             x=x_labels, y=y_vals, mode="lines+markers", name="Actual Volume",
             line=dict(color="#10B981", width=2.6, shape="spline", smoothing=1.1),
-            marker=dict(size=7, color="#10B981", line=dict(color="#060B1A", width=1.5)),
+            marker=dict(size=7, color="#10B981", line=dict(color="#060814", width=1.5)),
             fill="tozeroy", fillcolor="rgba(16, 185, 129, 0.14)",
             hovertemplate="<b>%{x}</b><br>Reviews: %{y:,}<extra></extra>"
         ))
         fig_wave.add_trace(go.Scatter(
             x=x_labels, y=y_baseline, mode="lines+markers", name="Engagement Index",
-            line=dict(color="#60A5FA", width=2.2, shape="spline", smoothing=1.1),
-            marker=dict(size=5, color="#93C5FD"),
-            fill="tozeroy", fillcolor="rgba(59, 130, 246, 0.08)",
+            line=dict(color="#A78BFA", width=2.2, shape="spline", smoothing=1.1),
+            marker=dict(size=5, color="#C4B5FD"),
+            fill="tozeroy", fillcolor="rgba(167, 139, 250, 0.08)",
             hovertemplate="<b>%{x}</b><br>Index: %{y}<extra></extra>"
         ))
         fig_wave.update_layout(
@@ -655,13 +679,13 @@ with tab1:
                     <circle cx="105" cy="105" r="{r}" fill="none" stroke="rgba(255, 255, 255, 0.06)" stroke-width="{stroke_w}"/>
                     <g filter="url(#neonGlow)">
                         <circle cx="105" cy="105" r="{r}" fill="none" stroke="#10B981" stroke-width="{stroke_w}" stroke-dasharray="{pos_len:.1f} {circ:.1f}" stroke-dashoffset="{pos_off:.1f}" transform="rotate(-90 105 105)"/>
-                        <circle cx="105" cy="105" r="{r}" fill="none" stroke="#60A5FA" stroke-width="{stroke_w}" stroke-dasharray="{neu_len:.1f} {circ:.1f}" stroke-dashoffset="{neu_off:.1f}" transform="rotate(-90 105 105)"/>
+                        <circle cx="105" cy="105" r="{r}" fill="none" stroke="#A78BFA" stroke-width="{stroke_w}" stroke-dasharray="{neu_len:.1f} {circ:.1f}" stroke-dashoffset="{neu_off:.1f}" transform="rotate(-90 105 105)"/>
                         <circle cx="105" cy="105" r="{r}" fill="none" stroke="#F59E0B" stroke-width="{stroke_w}" stroke-dasharray="{neg_len:.1f} {circ:.1f}" stroke-dashoffset="{neg_off:.1f}" transform="rotate(-90 105 105)"/>
                     </g>
                     {_arc_label(0, pos_pct, pos_pct)}
                     {_arc_label(pos_pct, neu_pct, neu_pct)}
                     {_arc_label(pos_pct + neu_pct, neg_pct, neg_pct)}
-                    <circle cx="105" cy="105" r="44" fill="#071024" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
+                    <circle cx="105" cy="105" r="44" fill="#070B1A" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>
                     <text x="105" y="102" text-anchor="middle" fill="#FFFFFF" font-size="22" font-weight="700" font-family="Inter">{total_reviews:,}</text>
                     <text x="105" y="118" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="500" font-family="Inter">Total Reviews</text>
                 </svg>
@@ -676,10 +700,10 @@ with tab1:
                 </div>
                 <div class="donut-leg-row">
                     <div style="display:flex; align-items:center; gap:10px;">
-                        <div class="donut-leg-icon" style="background:rgba(96,165,250,0.16); border:1px solid rgba(96,165,250,0.34); color:#93C5FD;">~</div>
+                        <div class="donut-leg-icon" style="background:rgba(167,139,250,0.16); border:1px solid rgba(196,181,253,0.34); color:#C4B5FD;">~</div>
                         <span style="font-size:0.81rem; color:#F8FAFC; font-weight:500;">Neutral (3★)</span>
                     </div>
-                    <span style="font-size:0.80rem; font-weight:700; color:#93C5FD;">{neu_count:,} <span style="color:#94A3B8; font-weight:500;">({neu_pct:.1f}%)</span></span>
+                    <span style="font-size:0.80rem; font-weight:700; color:#C4B5FD;">{neu_count:,} <span style="color:#94A3B8; font-weight:500;">({neu_pct:.1f}%)</span></span>
                 </div>
                 <div class="donut-leg-row">
                     <div style="display:flex; align-items:center; gap:10px;">
@@ -810,19 +834,19 @@ with tab2:
             <div style="display:flex; align-items:center; justify-content:center; margin-bottom:14px;">
                 <svg width="166" height="166" viewBox="0 0 180 180">
                     <circle cx="90" cy="90" r="{tr}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="{tsw}"/>
-                    <circle cx="90" cy="90" r="{tr}" fill="none" stroke="#3B82F6" stroke-width="{tsw}" stroke-dasharray="{lu:.1f} {tcirc:.1f}" stroke-dashoffset="{ou:.1f}" transform="rotate(-90 90 90)"/>
+                    <circle cx="90" cy="90" r="{tr}" fill="none" stroke="#A78BFA" stroke-width="{tsw}" stroke-dasharray="{lu:.1f} {tcirc:.1f}" stroke-dashoffset="{ou:.1f}" transform="rotate(-90 90 90)"/>
                     <circle cx="90" cy="90" r="{tr}" fill="none" stroke="#F59E0B" stroke-width="{tsw}" stroke-dasharray="{le:.1f} {tcirc:.1f}" stroke-dashoffset="{oe:.1f}" transform="rotate(-90 90 90)"/>
                     <circle cx="90" cy="90" r="{tr}" fill="none" stroke="#38BDF8" stroke-width="{tsw}" stroke-dasharray="{lp:.1f} {tcirc:.1f}" stroke-dashoffset="{op:.1f}" transform="rotate(-90 90 90)"/>
-                    <circle cx="90" cy="90" r="{tr}" fill="none" stroke="#818CF8" stroke-width="{tsw}" stroke-dasharray="{ls:.1f} {tcirc:.1f}" stroke-dashoffset="{os_off:.1f}" transform="rotate(-90 90 90)"/>
-                    <circle cx="90" cy="90" r="38" fill="#071024" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+                    <circle cx="90" cy="90" r="{tr}" fill="none" stroke="#60A5FA" stroke-width="{tsw}" stroke-dasharray="{ls:.1f} {tcirc:.1f}" stroke-dashoffset="{os_off:.1f}" transform="rotate(-90 90 90)"/>
+                    <circle cx="90" cy="90" r="38" fill="#070B1A" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
                     <text x="90" y="88" text-anchor="middle" fill="#FFFFFF" font-size="18" font-weight="700" font-family="Inter">{t_total:,}</text>
                     <text x="90" y="103" text-anchor="middle" fill="#94A3B8" font-size="9.5" font-weight="500" font-family="Inter">Mentions</text>
                 </svg>
             </div>
             <div style="display:flex; flex-direction:column; gap:8px;">
                 <div class="donut-leg-row">
-                    <div style="display:flex; align-items:center; gap:8px;"><span style="width:8px;height:8px;border-radius:2px;background:#3B82F6;"></span><span style="font-size:0.78rem;color:#F8FAFC;">Usability</span></div>
-                    <span style="font-size:0.78rem;font-weight:600;color:#93C5FD;">{t_usability} <span style="color:#94A3B8;font-weight:400;">({p_u:.1f}%)</span></span>
+                    <div style="display:flex; align-items:center; gap:8px;"><span style="width:8px;height:8px;border-radius:2px;background:#A78BFA;"></span><span style="font-size:0.78rem;color:#F8FAFC;">Usability</span></div>
+                    <span style="font-size:0.78rem;font-weight:600;color:#C4B5FD;">{t_usability} <span style="color:#94A3B8;font-weight:400;">({p_u:.1f}%)</span></span>
                 </div>
                 <div class="donut-leg-row">
                     <div style="display:flex; align-items:center; gap:8px;"><span style="width:8px;height:8px;border-radius:2px;background:#F59E0B;"></span><span style="font-size:0.78rem;color:#F8FAFC;">Exit Load</span></div>
@@ -833,8 +857,8 @@ with tab2:
                     <span style="font-size:0.78rem;font-weight:600;color:#7DD3FC;">{t_perf} <span style="color:#94A3B8;font-weight:400;">({p_p:.1f}%)</span></span>
                 </div>
                 <div class="donut-leg-row">
-                    <div style="display:flex; align-items:center; gap:8px;"><span style="width:8px;height:8px;border-radius:2px;background:#818CF8;"></span><span style="font-size:0.78rem;color:#F8FAFC;">Support</span></div>
-                    <span style="font-size:0.78rem;font-weight:600;color:#A5B4FC;">{t_support} <span style="color:#94A3B8;font-weight:400;">({p_s:.1f}%)</span></span>
+                    <div style="display:flex; align-items:center; gap:8px;"><span style="width:8px;height:8px;border-radius:2px;background:#60A5FA;"></span><span style="font-size:0.78rem;color:#F8FAFC;">Support</span></div>
+                    <span style="font-size:0.78rem;font-weight:600;color:#93C5FD;">{t_support} <span style="color:#94A3B8;font-weight:400;">({p_s:.1f}%)</span></span>
                 </div>
             </div>
         </div>
@@ -853,7 +877,7 @@ with tab2:
 
         fig_trend = go.Figure()
         fig_trend.add_trace(go.Scatter(x=batch_labels, y=batch_pos, mode="lines+markers", line=dict(color="#10B981", width=2.4, shape="spline", smoothing=1.1), marker=dict(size=6, color="#10B981"), fill="tozeroy", fillcolor="rgba(16, 185, 129, 0.12)", name="Positive %"))
-        fig_trend.add_trace(go.Scatter(x=batch_labels, y=batch_neg, mode="lines+markers", line=dict(color="#60A5FA", width=2.0, shape="spline", smoothing=1.1), marker=dict(size=5, color="#93C5FD"), name="Negative %"))
+        fig_trend.add_trace(go.Scatter(x=batch_labels, y=batch_neg, mode="lines+markers", line=dict(color="#A78BFA", width=2.0, shape="spline", smoothing=1.1), marker=dict(size=5, color="#C4B5FD"), name="Negative %"))
         fig_trend.update_layout(
             paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
             hoverlabel=TOOLTIP_STYLE, height=160, margin=dict(l=8, r=8, t=10, b=18),
